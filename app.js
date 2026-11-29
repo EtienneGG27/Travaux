@@ -20,6 +20,8 @@ app.get('/healthz', (req, res) => res.type('text').send('ok'));
 // Protection par mot de passe pour un test en ligne (ex. DEMO_PASSWORD=batimatch2026)
 if (process.env.DEMO_PASSWORD) {
   app.use((req, res, next) => {
+    // Les contrôles de santé de l'hébergeur passent sans mot de passe (ancien réglage /robots.txt compris)
+    if (req.path === '/healthz' || req.path === '/robots.txt') return next();
     const [, b64] = (req.get('authorization') || '').split(' ');
     const [, pass] = Buffer.from(b64 || '', 'base64').toString().split(':');
     if (pass === process.env.DEMO_PASSWORD) return next();

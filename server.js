@@ -6,4 +6,4 @@ if (process.env.NODE_ENV === 'production' && !process.env.SESSION_SECRET) {
 if (require('./lib/payments').isLiveKey && process.env.ALLOW_LIVE_PAYMENTS !== '1') {
   console.error('Clé Stripe live détectée : définissez ALLOW_LIVE_PAYMENTS=1 pour accepter de vrais paiements.'); process.exit(1);
 }
-app.listen(PORT, () => console.log(`Batimatch : http://localhost:${PORT} (paiement : ${require('./lib/payments').mode})`));
+app.listen(PORT, '0.0.0.0', () => console.log(`Batimatch : http://localhost:${PORT} (paiement : ${require('./lib/payments').mode})`));
