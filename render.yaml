@@ -1,0 +1,19 @@
+# Déploiement de test sur Render (offre gratuite). Render › New › Blueprint › choisir ce dépôt.
+# Offre gratuite : le service s'endort après 15 min sans visite (réveil ~1 min) et la base
+# de démonstration repart de zéro à chaque redémarrage. Paiements simulés.
+services:
+  - type: web
+    name: batimatch-demo
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /robots.txt
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DEMO_PASSWORD
+        sync: false
