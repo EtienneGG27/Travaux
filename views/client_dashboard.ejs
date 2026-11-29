@@ -1,0 +1,27 @@
+<%- include('partials/head') %>
+<div class="container page">
+  <div class="page-head"><div><p class="muted" style="margin:0">Bonjour <%= user.first_name %> 👋</p><h1>Mes projets</h1></div><span class="spacer"></span><a class="btn btn-accent" href="/projet/nouveau">+ Nouveau projet</a></div>
+  <% if (!projects.length) { %>
+    <div class="card empty"><div class="ico">📝</div><h2>Aucun projet pour l'instant</h2><p class="muted">Décrivez vos travaux, les artisans vous rappellent.</p><a class="btn btn-primary" href="/projet/nouveau">Déposer un projet</a></div>
+  <% } %>
+  <div class="grid grid-2">
+  <% projects.forEach(p => { const c = cat(p.category); %>
+    <a class="card lead-card" href="/client/projet/<%= p.id %>">
+      <div class="lead-top">
+        <div class="lead-ico"><%= c.icon %></div>
+        <div style="flex:1;min-width:0">
+          <h3 style="margin:0"><%= p.title %></h3>
+          <div class="lead-meta"><span>📍 <%= p.city %></span><span><%= ago(p.created_at) %></span></div>
+        </div>
+        <% if (p.status === 'closed') { %><span class="badge">Clôturé</span><% } else { %><span class="badge badge-ok">En ligne</span><% } %>
+      </div>
+      <div class="lead-foot">
+        <span class="slots" aria-hidden="true"><% for (let i=0;i<MAX_UNLOCKS;i++){ %><i class="<%= i < p.unlocks ? 'taken':'' %>"></i><% } %></span>
+        <span class="small"><b><%= p.unlocks %></b> artisan<%= p.unlocks>1?'s':'' %> intéressé<%= p.unlocks>1?'s':'' %> sur <%= MAX_UNLOCKS %></span>
+        <span class="spacer"></span><span class="small" style="color:var(--brand);font-weight:600">Voir ›</span>
+      </div>
+    </a>
+  <% }) %>
+  </div>
+</div>
+<%- include('partials/foot') %>

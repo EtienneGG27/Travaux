@@ -1,0 +1,106 @@
+<%- include('partials/head') %>
+<div class="container page">
+<form class="wizard" id="wizard" method="post" action="/projet/nouveau" novalidate data-logged="<%= user ? 1 : 0 %>">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="row small muted"><span id="stepLabel">Étape 1</span><span class="spacer"></span><span>⏱ 2 minutes · gratuit</span></div>
+  <div class="progress" aria-hidden="true"><% for (let i = 0; i < (user ? 4 : 5); i++) { %><i></i><% } %></div>
+
+  <% if (errors.length) { %><div class="alert alert-error" role="alert">Merci de corriger :<ul><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul></div><% } %>
+
+  <section class="wstep" data-step="1">
+    <h1>Quels travaux souhaitez-vous faire ?</h1>
+    <div class="field" data-required="category">
+      <div class="choices c3" role="radiogroup" aria-label="Type de travaux">
+        <% CATEGORIES.forEach(c => { %>
+          <label class="choice"><input type="radio" name="category" value="<%= c.slug %>" <%= (v.category||pre)===c.slug?'checked':'' %>><span><span class="ico"><%= c.icon %></span><%= c.label %></span></label>
+        <% }) %>
+      </div>
+      <div class="err-msg">Choisissez un type de travaux.</div>
+    </div>
+  </section>
+
+  <section class="wstep" data-step="2">
+    <h1>Décrivez votre projet</h1>
+    <p class="muted">Plus c'est précis, plus les devis seront justes. Vous pouvez vous aider des suggestions.</p>
+    <div class="field" data-minlen="20">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" maxlength="3000" placeholder="Ex. : Je souhaite remplacer ma baignoire par une douche à l'italienne, la pièce fait environ 5 m²…"><%= v.description || '' %></textarea>
+      <div class="row"><div class="prompts" id="prompts">
+        <button type="button" data-t="Surface approximative : ">+ Surface</button>
+        <button type="button" data-t="État actuel : ">+ État actuel</button>
+        <button type="button" data-t="Matériaux souhaités : ">+ Matériaux</button>
+        <button type="button" data-t="Contraintes d'accès (étage, ascenseur, parking) : ">+ Accès</button>
+        <button type="button" data-t="Disponibilités pour une visite : ">+ Disponibilités</button>
+      </div><span class="spacer"></span><span class="counter" id="counter">0 / 20 min.</span></div>
+      <div class="err-msg">Ajoutez quelques détails (20 caractères minimum).</div>
+    </div>
+    <div class="field">
+      <label>Type de bien</label>
+      <div class="chips">
+        <% ['Maison','Appartement','Local professionnel','Autre'].forEach(b => { %>
+          <label class="choice"><input type="radio" name="property" value="<%= b %>" <%= v.property===b?'checked':'' %>><span><%= b %></span></label>
+        <% }) %>
+      </div>
+    </div>
+    <div class="field">
+      <label for="title">Titre de l'annonce <span class="muted small">(facultatif)</span></label>
+      <input type="text" id="title" name="title" maxlength="120" value="<%= v.title || '' %>" placeholder="Généré automatiquement si vide">
+    </div>
+  </section>
+
+  <section class="wstep" data-step="3">
+    <h1>Budget et délai</h1>
+    <div class="field" data-required="budget">
+      <label>Quel budget envisagez-vous ?</label>
+      <div class="chips"><% BUDGETS.forEach(b => { %><label class="choice"><input type="radio" name="budget" value="<%= b.slug %>" <%= v.budget===b.slug?'checked':'' %>><span><%= b.label %></span></label><% }) %></div>
+      <div class="err-msg">Choisissez une fourchette (ou « Je ne sais pas encore »).</div>
+    </div>
+    <div class="field" data-required="delai">
+      <label>Quand souhaitez-vous commencer ?</label>
+      <div class="chips"><% DELAIS.forEach(d => { %><label class="choice"><input type="radio" name="delai" value="<%= d.slug %>" <%= v.delai===d.slug?'checked':'' %>><span><%= d.label %></span></label><% }) %></div>
+      <div class="err-msg">Choisissez un délai.</div>
+    </div>
+  </section>
+
+  <section class="wstep" data-step="4">
+    <h1>Où se situe le chantier ?</h1>
+    <p class="muted">Seuls les artisans qui interviennent dans votre secteur verront votre projet.</p>
+    <div class="field" data-pattern="^\d{5}$">
+      <label for="postal_code">Code postal</label>
+      <input type="text" id="postal_code" name="postal_code" inputmode="numeric" autocomplete="postal-code" maxlength="5" value="<%= v.postal_code || '' %>" placeholder="75011">
+      <div class="err-msg">5 chiffres, par exemple 69003.</div>
+    </div>
+    <div class="field" data-minlen="1">
+      <label for="city">Ville</label>
+      <input type="text" id="city" name="city" list="cities" autocomplete="address-level2" value="<%= v.city || '' %>" placeholder="Remplie automatiquement à partir du code postal">
+      <datalist id="cities"></datalist>
+      <div class="err-msg">Indiquez la ville.</div>
+    </div>
+  </section>
+
+  <% if (!user) { %>
+  <section class="wstep" data-step="5">
+    <h1>Où les artisans peuvent-ils vous joindre ?</h1>
+    <p class="muted">Vos coordonnées restent masquées. Seuls <%= MAX_UNLOCKS %> artisans maximum y auront accès.</p>
+    <div class="two-col">
+      <div class="field" data-minlen="1"><label for="first_name">Prénom</label><input type="text" id="first_name" name="first_name" autocomplete="given-name" value="<%= v.first_name || '' %>"><div class="err-msg">Obligatoire.</div></div>
+      <div class="field" data-minlen="1"><label for="last_name">Nom</label><input type="text" id="last_name" name="last_name" autocomplete="family-name" value="<%= v.last_name || '' %>"><div class="err-msg">Obligatoire.</div></div>
+    </div>
+    <div class="field" data-pattern="^0[1-9](\s?\d{2}){4}$"><label for="phone">Téléphone</label><input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" value="<%= v.phone || '' %>" placeholder="06 12 34 56 78"><div class="err-msg">Numéro français à 10 chiffres.</div></div>
+    <div class="field" data-pattern="^\S+@\S+\.\S+$"><label for="email">E-mail</label><input type="email" id="email" name="email" autocomplete="email" value="<%= v.email || '' %>"><div class="err-msg">Adresse e-mail invalide.</div></div>
+    <div class="field" data-minlen="8"><label for="password">Créez un mot de passe</label><input type="password" id="password" name="password" autocomplete="new-password"><div class="hint">8 caractères minimum, pour suivre votre projet.</div><div class="err-msg">8 caractères minimum.</div></div>
+    <div class="field" data-checked="consent"><label class="check"><input type="checkbox" name="consent" value="1" <%= v.consent?'checked':'' %>> J'accepte que mes coordonnées soient transmises à <%= MAX_UNLOCKS %> artisans maximum pour ce projet.</label><div class="err-msg">Nécessaire pour être recontacté.</div></div>
+    <p class="small muted">Déjà inscrit ? <a href="/connexion">Connectez-vous</a> avant de déposer le projet.</p>
+  </section>
+  <% } %>
+
+  <div class="card" id="recap" hidden style="margin-top:8px"><b>Récapitulatif</b><div id="recapBody" class="small muted"></div></div>
+
+  <div class="wnav sticky">
+    <button type="button" class="btn btn-ghost" id="prev">Retour</button>
+    <button type="button" class="btn btn-primary btn-lg" id="next">Continuer</button>
+    <button type="submit" class="btn btn-accent btn-lg" id="submit">Publier mon projet</button>
+  </div>
+</form>
+</div>
+<%- include('partials/foot') %>

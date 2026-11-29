@@ -1,0 +1,37 @@
+<%- include('partials/head') %>
+<div class="container narrow page">
+  <span class="badge badge-accent">🎁 <%= WELCOME_CREDITS %> crédits offerts</span>
+  <h1 style="margin-top:8px">Créer mon compte artisan</h1>
+  <p class="muted">Gratuit, sans abonnement. Vous ne payez que les contacts que vous choisissez.</p>
+  <% if (errors.length) { %><div class="alert alert-error" role="alert">Merci de corriger :<ul><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul></div><% } %>
+  <form method="post" action="/inscription/artisan" class="card">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <h2>Votre entreprise</h2>
+    <div class="two-col">
+      <div class="field"><label for="company">Nom de l'entreprise</label><input type="text" id="company" name="company" autocomplete="organization" required value="<%= v.company || '' %>"></div>
+      <div class="field"><label for="siret">SIRET</label><input type="text" id="siret" name="siret" inputmode="numeric" required value="<%= v.siret || '' %>" placeholder="14 chiffres"></div>
+    </div>
+    <div class="field">
+      <label>Vos métiers</label>
+      <div class="chips">
+        <% const sel = [].concat(v.trades || []); CATEGORIES.forEach(c => { %>
+          <label class="choice"><input type="checkbox" name="trades" value="<%= c.slug %>" <%= sel.includes(c.slug)?'checked':'' %>><span><%= c.icon %> <%= c.label %></span></label>
+        <% }) %>
+      </div>
+    </div>
+    <div class="field"><label for="departments">Départements d'intervention</label><input type="text" id="departments" name="departments" required value="<%= v.departments || '' %>" placeholder="Ex. : 75, 92, 93"><div class="hint">Séparez-les par des virgules.</div></div>
+    <div class="field"><label for="bio">Présentation <span class="muted small">(facultatif)</span></label><textarea id="bio" name="bio" maxlength="600" style="min-height:90px" placeholder="Années d'expérience, certifications (RGE, Qualibat…), garanties"><%= v.bio || '' %></textarea></div>
+    <h2 style="margin-top:8px">Vous</h2>
+    <div class="two-col">
+      <div class="field"><label for="first_name">Prénom</label><input type="text" id="first_name" name="first_name" autocomplete="given-name" required value="<%= v.first_name || '' %>"></div>
+      <div class="field"><label for="last_name">Nom</label><input type="text" id="last_name" name="last_name" autocomplete="family-name" required value="<%= v.last_name || '' %>"></div>
+    </div>
+    <div class="two-col">
+      <div class="field"><label for="phone">Téléphone</label><input type="tel" id="phone" name="phone" autocomplete="tel" required value="<%= v.phone || '' %>"></div>
+      <div class="field"><label for="email">E-mail</label><input type="email" id="email" name="email" autocomplete="email" required value="<%= v.email || '' %>"></div>
+    </div>
+    <div class="field"><label for="password">Mot de passe</label><input type="password" id="password" name="password" autocomplete="new-password" minlength="8" required><div class="hint">8 caractères minimum.</div></div>
+    <button class="btn btn-accent btn-lg btn-block">Créer mon compte et voir les chantiers</button>
+  </form>
+</div>
+<%- include('partials/foot') %>

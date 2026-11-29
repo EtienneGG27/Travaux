@@ -1,0 +1,32 @@
+<%- include('partials/head') %>
+<div class="container page">
+  <div class="center" style="max-width:640px;margin:0 auto 24px">
+    <h1>Payez uniquement les contacts qui vous intéressent</h1>
+    <p class="muted">Sans abonnement, sans engagement. Les crédits n'expirent pas. <%= WELCOME_CREDITS %> crédits offerts à l'inscription.</p>
+  </div>
+  <div class="grid grid-3" style="max-width:900px;margin:0 auto">
+    <% PACKS.forEach(p => { %>
+      <div class="card pack <%= p.popular ? 'popular' : '' %>">
+        <% if (p.popular) { %><span class="ribbon">Le plus choisi</span><% } %>
+        <h3><%= p.label %></h3>
+        <div class="amount"><%= p.price %> € <span class="small muted">HT</span></div>
+        <div class="per"><%= p.credits %> crédits · <%= (p.price / p.credits).toFixed(2).replace('.', ',') %> € le crédit</div>
+        <a class="btn <%= p.popular ? 'btn-accent' : 'btn-primary' %> btn-block" style="margin-top:16px" href="<%= user && user.role==='artisan' ? '/artisan/paiement/' + p.slug : '/inscription/artisan' %>">Choisir</a>
+      </div>
+    <% }) %>
+  </div>
+  <div class="card" style="max-width:900px;margin:24px auto 0">
+    <h2>Prix d'un contact</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Budget du chantier</th><th>Crédits</th></tr>
+      <tr><td>Moins de 1 000 €</td><td>3</td></tr>
+      <tr><td>1 000 à 5 000 €</td><td>5</td></tr>
+      <tr><td>5 000 à 15 000 €</td><td>7</td></tr>
+      <tr><td>Plus de 15 000 €</td><td>9</td></tr>
+      <tr><td>Budget non précisé</td><td>4</td></tr>
+      <tr><td>Supplément projet urgent (sous 48 h)</td><td>+1</td></tr>
+    </table></div>
+    <p class="small muted" style="margin-top:12px">Chaque projet est partagé avec <%= MAX_UNLOCKS %> artisans au maximum.</p>
+  </div>
+</div>
+<%- include('partials/foot') %>

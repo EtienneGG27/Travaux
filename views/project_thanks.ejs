@@ -1,0 +1,18 @@
+<%- include('partials/head') %>
+<div class="container narrow page center">
+  <div class="empty">
+    <div class="ico">🎉</div>
+    <h1>Votre projet est en ligne !</h1>
+    <p class="muted">« <%= p.title %> » à <%= p.city %>.</p>
+    <div class="card" style="text-align:left;margin:20px 0">
+      <b>Et maintenant ?</b>
+      <ol class="muted" style="margin:8px 0 0;padding-left:20px">
+        <li><%= matching > 0 ? `${matching} artisan(s) de votre secteur viennent d'être prévenus.` : 'Les artisans de votre secteur sont prévenus.' %></li>
+        <li>Jusqu'à <%= MAX_UNLOCKS %> d'entre eux vous appelleront, généralement sous 24 h.</li>
+        <li>Suivez qui a pris votre projet depuis votre espace, et clôturez-le quand vous avez trouvé.</li>
+      </ol>
+    </div>
+    <a class="btn btn-primary btn-lg btn-block" href="/client/projet/<%= p.id %>">Suivre mon projet</a>
+  </div>
+</div>
+<%- include('partials/foot') %>

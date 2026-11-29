@@ -1,0 +1,39 @@
+<%- include('partials/head') %>
+<div class="container page">
+  <div class="page-head"><div><p class="muted" style="margin:0"><%= user.company %></p><h1>Projets disponibles</h1></div></div>
+  <div class="kpis">
+    <div class="kpi"><b><%= projects.filter(p=>!p.mine).length %></b><span>projets à saisir</span></div>
+    <div class="kpi"><b><%= kpi.total || 0 %></b><span>contacts achetés</span></div>
+    <div class="kpi"><b><%= kpi.won || 0 %></b><span>chantiers gagnés</span></div>
+  </div>
+  <nav class="filters" aria-label="Filtres">
+    <a class="<%= mine && !tradeFilter ? 'on':'' %>" href="/artisan">Mes métiers et zones</a>
+    <a class="<%= !mine && !tradeFilter ? 'on':'' %>" href="/artisan?zone=toutes">Toute la France</a>
+    <% CATEGORIES.forEach(c => { %><a class="<%= tradeFilter===c.slug ? 'on':'' %>" href="/artisan?metier=<%= c.slug %><%= mine?'':'&zone=toutes' %>"><%= c.icon %> <%= c.label %></a><% }) %>
+  </nav>
+  <% if (!projects.length) { %>
+    <div class="card empty"><div class="ico">🔍</div><h2>Aucun projet pour ce filtre</h2><p class="muted">Élargissez à toute la France ou ajoutez des départements dans votre profil.</p><a class="btn btn-ghost" href="/artisan?zone=toutes">Voir toute la France</a></div>
+  <% } %>
+  <div class="grid grid-2">
+  <% projects.forEach(p => { const c = cat(p.category); const full = p.unlocks >= MAX_UNLOCKS; %>
+    <a class="card lead-card" href="/artisan/projet/<%= p.id %>" style="<%= full && !p.mine ? 'opacity:.6' : '' %>">
+      <div class="lead-top">
+        <div class="lead-ico"><%= c.icon %></div>
+        <div style="flex:1;min-width:0">
+          <div class="row" style="gap:6px"><% if (p.delai==='urgent') { %><span class="badge badge-urgent">⚡ Urgent</span><% } %><% if (p.mine) { %><span class="badge badge-ok">✓ Débloqué</span><% } %><span class="small muted"><%= ago(p.created_at) %></span></div>
+          <h3 style="margin:6px 0 0"><%= p.title %></h3>
+          <div class="lead-meta"><span>📍 <%= p.city %> (<%= p.department %>)</span><span>💶 <%= lbl(BUDGETS, p.budget) %></span><span>🗓 <%= lbl(DELAIS, p.delai) %></span></div>
+        </div>
+      </div>
+      <p class="small muted" style="margin:10px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden"><%= p.description %></p>
+      <div class="lead-foot">
+        <span class="slots" title="Places prises"><% for (let i=0;i<MAX_UNLOCKS;i++){ %><i class="<%= i < p.unlocks ? 'taken':'' %>"></i><% } %></span>
+        <span class="small muted"><%= full ? 'Complet' : `${MAX_UNLOCKS - p.unlocks} place${MAX_UNLOCKS - p.unlocks>1?'s':''} restante${MAX_UNLOCKS - p.unlocks>1?'s':''}` %></span>
+        <span class="spacer"></span>
+        <% if (!p.mine) { %><span class="price">🪙 <%= leadPrice(p) %></span><% } else { %><span class="small" style="color:var(--brand);font-weight:600">Voir le contact ›</span><% } %>
+      </div>
+    </a>
+  <% }) %>
+  </div>
+</div>
+<%- include('partials/foot') %>

@@ -1,0 +1,28 @@
+<%- include('partials/head') %>
+<div class="container page">
+  <div class="page-head"><h1>Mes crédits</h1><span class="spacer"></span><span class="credit-pill" style="font-size:1.1rem">🪙 <%= user.credits %> crédits</span></div>
+  <div class="test-banner">🧪 Mode test : les paiements sont simulés, aucune carte n'est débitée.</div>
+  <h2>Recharger</h2>
+  <div class="grid grid-3">
+    <% PACKS.forEach(p => { %>
+      <div class="card pack <%= p.popular ? 'popular' : '' %>">
+        <% if (p.popular) { %><span class="ribbon">Le plus choisi</span><% } %>
+        <h3><%= p.label %></h3>
+        <div class="amount"><%= p.credits %> <span class="small muted">crédits</span></div>
+        <div class="per"><%= p.price %> € HT · <%= (p.price / p.credits).toFixed(2).replace('.', ',') %> €/crédit</div>
+        <a class="btn <%= p.popular ? 'btn-accent' : 'btn-primary' %> btn-block" style="margin-top:14px" href="/artisan/paiement/<%= p.slug %>">Acheter</a>
+      </div>
+    <% }) %>
+  </div>
+  <h2 style="margin-top:28px">Historique</h2>
+  <div class="card table-wrap">
+    <table>
+      <tr><th>Date</th><th>Opération</th><th>Crédits</th><th>Montant</th></tr>
+      <% tx.forEach(t => { %>
+        <tr><td class="small"><%= ago(t.created_at) %></td><td><%= t.label %><% if (t.payment_ref) { %><div class="small muted">Réf. <%= t.payment_ref %></div><% } %></td>
+          <td class="<%= t.credits > 0 ? 'pos' : 'neg' %>"><%= t.credits > 0 ? '+' : '' %><%= t.credits %></td><td><%= t.amount_eur ? t.amount_eur + ' €' : '—' %></td></tr>
+      <% }) %>
+    </table>
+  </div>
+</div>
+<%- include('partials/foot') %>

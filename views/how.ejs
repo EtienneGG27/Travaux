@@ -1,0 +1,19 @@
+<%- include('partials/head') %>
+<div class="container narrow page">
+  <h1>Comment ça marche</h1>
+  <h2 style="margin-top:24px">Pour les particuliers</h2>
+  <div class="stack steps">
+    <div class="step"><h3>Déposez votre projet en 2 minutes</h3><p class="muted">Pas besoin de compte au préalable : il est créé à la fin du formulaire.</p></div>
+    <div class="step"><h3>Recevez jusqu'à <%= MAX_UNLOCKS %> appels d'artisans</h3><p class="muted">Vos coordonnées ne sont jamais publiques. Seuls les artisans qui s'engagent (en payant le contact) les voient, et leur nombre est limité.</p></div>
+    <div class="step"><h3>Suivez tout depuis votre espace</h3><p class="muted">Voyez qui a pris votre projet, consultez leurs avis, clôturez le projet dès que vous avez trouvé.</p></div>
+  </div>
+  <h2 style="margin-top:32px">Pour les artisans</h2>
+  <div class="stack steps">
+    <div class="step"><h3>Inscription gratuite</h3><p class="muted">Indiquez vos métiers et vos départements. <%= WELCOME_CREDITS %> crédits offerts.</p></div>
+    <div class="step"><h3>Consultez les projets gratuitement</h3><p class="muted">Description, budget, délai, ville : tout est visible avant d'acheter.</p></div>
+    <div class="step"><h3>Débloquez les contacts qui vous intéressent</h3><p class="muted">Le prix dépend du budget du chantier. Aucun abonnement.</p></div>
+  </div>
+  <details class="card" style="margin-top:24px"><summary>Pourquoi limiter à <%= MAX_UNLOCKS %> artisans par projet ?</summary><p class="muted">Pour que le particulier ne soit pas harcelé d'appels, et pour que chaque artisan ait une vraie chance de décrocher le chantier.</p></details>
+  <details class="card"><summary>Mes coordonnées sont-elles revendues ?</summary><p class="muted">Non. Elles ne sont transmises qu'aux artisans qui débloquent votre projet, dans la limite indiquée, et uniquement pour ce projet.</p></details>
+</div>
+<%- include('partials/foot') %>

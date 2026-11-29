@@ -1,0 +1,55 @@
+<%- include('partials/head') %>
+<div class="container page">
+  <a href="/artisan" class="small">‹ Tous les projets</a>
+  <div class="detail-grid <%= unlock ? 'contact-first' : '' %>" style="margin-top:8px">
+    <div class="card">
+      <div class="row"><span class="badge badge-brand"><%= cat(p.category).icon %> <%= cat(p.category).label %></span><% if (p.delai==='urgent') { %><span class="badge badge-urgent">⚡ Urgent</span><% } %><span class="small muted"><%= ago(p.created_at) %></span></div>
+      <h1 style="margin-top:10px;font-size:1.5rem"><%= p.title %></h1>
+      <p style="white-space:pre-line"><%= p.description %></p>
+      <dl class="facts">
+        <dt>Lieu</dt><dd><%= p.postal_code %> <%= p.city %></dd>
+        <dt>Budget</dt><dd><%= lbl(BUDGETS, p.budget) %></dd>
+        <dt>Délai</dt><dd><%= lbl(DELAIS, p.delai) %></dd>
+        <% if (p.property) { %><dt>Bien</dt><dd><%= p.property %></dd><% } %>
+        <dt>Artisans</dt><dd><span class="slots"><% for (let i=0;i<MAX_UNLOCKS;i++){ %><i class="<%= i < count ? 'taken':'' %>"></i><% } %></span> <%= count %>/<%= MAX_UNLOCKS %> ont déjà débloqué</dd>
+      </dl>
+    </div>
+    <aside>
+      <% if (unlock) { %>
+        <div class="contact-box unlocked">
+          <b>✓ Coordonnées du client</b>
+          <div class="contact-line">👤 <%= client.first_name %> <%= client.last_name %></div>
+          <div class="contact-line">📞 <a href="tel:<%= (client.phone||'').replace(/\s/g,'') %>"><%= client.phone %></a></div>
+          <div class="contact-line">✉️ <a href="mailto:<%= client.email %>?subject=<%= encodeURIComponent('Votre projet : ' + p.title) %>"><%= client.email %></a></div>
+          <div class="contact-line">📍 <%= p.postal_code %> <%= p.city %></div>
+          <a class="btn btn-primary btn-block btn-lg" href="tel:<%= (client.phone||'').replace(/\s/g,'') %>" style="margin-top:8px">Appeler maintenant</a>
+        </div>
+        <form class="card" method="post" action="/artisan/contacts/<%= unlock.id %>" style="margin-top:12px">
+          <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="back" value="/artisan/projet/<%= p.id %>">
+          <label for="st">Suivi</label>
+          <select id="st" name="status"><% LEAD_STATUSES.forEach(s => { %><option value="<%= s.slug %>" <%= unlock.status===s.slug?'selected':'' %>><%= s.label %></option><% }) %></select>
+          <label for="note" style="margin-top:10px">Note privée</label>
+          <textarea id="note" name="note" style="min-height:70px" placeholder="Rappeler mardi, visite prévue…"><%= unlock.note || '' %></textarea>
+          <button class="btn btn-ghost btn-sm" style="margin-top:8px">Enregistrer</button>
+        </form>
+      <% } else if (p.status !== 'open' || count >= MAX_UNLOCKS) { %>
+        <div class="contact-box"><b>Projet complet</b><p class="small muted">Ce client a déjà été mis en relation avec <%= MAX_UNLOCKS %> artisans ou a trouvé son prestataire.</p></div>
+      <% } else { %>
+        <div class="contact-box">
+          <b>Coordonnées du client</b>
+          <div class="contact-line">👤 <%= maskName(client) %></div>
+          <div class="contact-line">📞 <span class="blur" aria-hidden="true"><%= maskPhone(client.phone) %></span><span class="visually-hidden">masqué</span></div>
+          <div class="contact-line">✉️ <span class="blur" aria-hidden="true"><%= maskEmail(client.email) %></span><span class="visually-hidden">masqué</span></div>
+          <div style="margin-top:12px">
+            <form method="post" action="/artisan/projet/<%= p.id %>/debloquer">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <button class="btn btn-accent btn-lg btn-block">Débloquer pour 🪙 <%= price %> crédits</button>
+            </form>
+            <p class="small muted center" style="margin:8px 0 0">Solde : <%= user.credits %> crédits<% if (user.credits < price) { %> · <a href="/artisan/credits">Recharger</a><% } %></p>
+          </div>
+        </div>
+      <% } %>
+    </aside>
+  </div>
+</div>
+<%- include('partials/foot') %>

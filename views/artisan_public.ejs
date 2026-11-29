@@ -1,0 +1,14 @@
+<%- include('partials/head') %>
+<div class="container narrow page">
+  <div class="card">
+    <div class="row"><div class="lead-ico" style="width:60px;height:60px;font-size:1.8rem">🧰</div><div><h1 style="margin:0;font-size:1.5rem"><%= a.company %></h1>
+      <div class="muted"><%= a.first_name %> <%= a.last_name[0] %>. · <% if (avg) { %><span class="stars">★</span> <%= avg %> (<%= reviews.length %> avis)<% } else { %>Pas encore d'avis<% } %></div></div></div>
+    <div class="chips" style="margin:14px 0"><% (a.trades||'').split(',').filter(Boolean).forEach(t => { %><span class="badge badge-brand"><%= cat(t).icon %> <%= cat(t).label %></span><% }) %></div>
+    <% if (a.bio) { %><p><%= a.bio %></p><% } %>
+    <dl class="facts"><dt>Zones</dt><dd><%= (a.departments||'').split(',').join(', ') %></dd><dt>SIRET</dt><dd><%= a.siret %> <span class="badge badge-ok">✓ renseigné</span></dd><dt>Membre</dt><dd>depuis <%= new Date(a.created_at.replace(' ','T')+'Z').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) %></dd></dl>
+  </div>
+  <h2 style="margin-top:24px">Avis clients</h2>
+  <% if (!reviews.length) { %><p class="muted">Aucun avis pour l'instant.</p><% } %>
+  <% reviews.forEach(r => { %><div class="card"><div class="stars"><%= '★'.repeat(r.rating) %><%= '☆'.repeat(5-r.rating) %></div><% if (r.comment) { %><p style="margin:6px 0">« <%= r.comment %> »</p><% } %><div class="small muted"><%= r.first_name %> · <%= ago(r.created_at) %></div></div><% }) %>
+</div>
+<%- include('partials/foot') %>

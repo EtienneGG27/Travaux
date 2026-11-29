@@ -1,0 +1,29 @@
+</main>
+<footer class="footer">
+  <div class="container cols">
+    <div>
+      <a class="logo" href="/"><span class="logo-mark">B</span>Batimatch<span class="dot">.</span></a>
+      <p style="margin-top:10px">La mise en relation simple entre particuliers et artisans du bâtiment.</p>
+      <p class="small">Version de démonstration · paiements en mode test, aucun débit réel.</p>
+    </div>
+    <div><b>Particuliers</b><ul><li><a href="/projet/nouveau">Déposer un projet</a></li><li><a href="/comment-ca-marche">Comment ça marche</a></li></ul></div>
+    <div><b>Artisans</b><ul><li><a href="/inscription/artisan">Devenir partenaire</a></li><li><a href="/tarifs">Tarifs</a></li></ul></div>
+  </div>
+</footer>
+<% if (user && user.role === 'client') { %>
+<nav class="tabbar" aria-label="Navigation mobile">
+  <a href="/client" class="<%= path.startsWith('/client')?'active':'' %>"><span class="ico">📋</span>Mes projets</a>
+  <a href="/projet/nouveau" class="<%= path==='/projet/nouveau'?'active':'' %>"><span class="ico">➕</span>Nouveau</a>
+  <form method="post" action="/deconnexion" style="flex:1;display:flex"><input type="hidden" name="_csrf" value="<%= csrf %>"><button><span class="ico">↩︎</span>Quitter</button></form>
+</nav>
+<% } else if (user && user.role === 'artisan') { %>
+<nav class="tabbar" aria-label="Navigation mobile">
+  <a href="/artisan" class="<%= path==='/artisan'||path.startsWith('/artisan/projet')?'active':'' %>"><span class="ico">🔎</span>Projets</a>
+  <a href="/artisan/contacts" class="<%= path==='/artisan/contacts'?'active':'' %>"><span class="ico">📞</span>Contacts</a>
+  <a href="/artisan/credits" class="<%= path.startsWith('/artisan/credits')||path.startsWith('/artisan/paiement')?'active':'' %>"><span class="ico">🪙</span>Crédits</a>
+  <a href="/artisan/profil" class="<%= path==='/artisan/profil'?'active':'' %>"><span class="ico">👤</span>Profil</a>
+</nav>
+<% } %>
+<script src="/app.js"></script>
+</body>
+</html>

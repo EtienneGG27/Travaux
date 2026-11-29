@@ -1,0 +1,68 @@
+<%- include('partials/head') %>
+<section class="hero">
+  <div class="container">
+    <h1>Vos travaux, les bons artisans, sans perdre de temps.</h1>
+    <p class="lead">Décrivez votre projet en 2 minutes. Jusqu'à <%= MAX_UNLOCKS %> artisans qualifiés de votre secteur vous rappellent. Gratuit et sans engagement.</p>
+    <form class="search" action="/projet/nouveau" method="get">
+      <label class="visually-hidden" for="hcat">Type de travaux</label>
+      <select id="hcat" name="categorie" required>
+        <option value="">Quels travaux souhaitez-vous faire ?</option>
+        <% CATEGORIES.forEach(c => { %><option value="<%= c.slug %>"><%= c.icon %> <%= c.label %></option><% }) %>
+      </select>
+      <button class="btn btn-accent btn-lg">Recevoir des devis</button>
+    </form>
+    <div class="trust"><span>✓ 100 % gratuit pour les particuliers</span><span>✓ <%= MAX_UNLOCKS %> artisans maximum</span><span>✓ Entreprises vérifiées (SIRET)</span></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2>Les travaux les plus demandés</h2>
+    <p class="muted">Touchez une catégorie pour commencer directement.</p>
+    <div class="cat-tiles">
+      <% CATEGORIES.forEach(c => { %><a class="cat-tile" href="/projet/nouveau?categorie=<%= c.slug %>"><span class="ico"><%= c.icon %></span><%= c.label %></a><% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <h2>Comment ça marche</h2>
+    <div class="grid grid-3 steps" style="margin-top:20px">
+      <div class="step"><h3>Décrivez votre projet</h3><p class="muted">Quelques questions simples : type de travaux, budget, délai, ville.</p></div>
+      <div class="step"><h3>Les artisans vous contactent</h3><p class="muted">Seuls des pros de votre secteur, et au maximum <%= MAX_UNLOCKS %>, pour ne pas être submergé d'appels.</p></div>
+      <div class="step"><h3>Comparez et choisissez</h3><p class="muted">Consultez leurs profils et avis, comparez les devis, puis notez l'artisan retenu.</p></div>
+    </div>
+    <div class="center" style="margin-top:24px"><a class="btn btn-primary btn-lg" href="/projet/nouveau">Déposer mon projet gratuitement</a></div>
+  </div>
+</section>
+
+<% if (reviews.length) { %>
+<section class="section">
+  <div class="container">
+    <h2>Ils ont trouvé leur artisan</h2>
+    <div class="grid grid-3">
+      <% reviews.forEach(r => { %>
+        <div class="card"><div class="stars"><%= '★'.repeat(r.rating) %><%= '☆'.repeat(5-r.rating) %></div><p>« <%= r.comment %> »</p><p class="small muted"><%= r.first_name %>, à propos de <%= r.company %></p></div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<section class="section">
+  <div class="container">
+    <div class="pro-band split">
+      <div>
+        <span class="badge badge-accent">Vous êtes artisan ?</span>
+        <h2 style="margin-top:10px">Des chantiers près de chez vous, sans abonnement.</h2>
+        <p class="muted">Consultez gratuitement les projets de votre zone. Vous ne payez que les contacts qui vous intéressent, à partir de 3 crédits. <%= WELCOME_CREDITS %> crédits offerts à l'inscription.</p>
+      </div>
+      <div class="row" style="justify-content:flex-start">
+        <a class="btn btn-accent btn-lg" href="/inscription/artisan">Créer mon compte pro</a>
+        <a class="btn btn-ghost btn-lg" href="/tarifs">Voir les tarifs</a>
+      </div>
+    </div>
+  </div>
+</section>
+<%- include('partials/foot') %>
