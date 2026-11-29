@@ -14,6 +14,16 @@ app.set('views', path.join(__dirname, 'views'));
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 
+// Protection par mot de passe pour un test en ligne (ex. DEMO_PASSWORD=batimatch2026)
+if (process.env.DEMO_PASSWORD) {
+  app.use((req, res, next) => {
+    const [, b64] = (req.get('authorization') || '').split(' ');
+    const [, pass] = Buffer.from(b64 || '', 'base64').toString().split(':');
+    if (pass === process.env.DEMO_PASSWORD) return next();
+    res.set('WWW-Authenticate', 'Basic realm="Batimatch (demo)", charset="UTF-8"').status(401).send('Accès réservé aux testeurs.');
+  });
+}
+
 // Le webhook Stripe a besoin du corps brut : il est déclaré avant les analyseurs.
 app.use('/stripe/webhook', require('./routes/webhook'));
 
