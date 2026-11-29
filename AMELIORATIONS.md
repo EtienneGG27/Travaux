@@ -1,33 +1,35 @@
-# Pistes d'amélioration
+# Les 24 améliorations : état
+
+✅ fait et testé · 🟡 fait, à brancher sur un service externe pour la production · ⏸️ non fait (raison indiquée)
 
 ## Indispensable avant la mise en ligne
-1. **Vrai paiement Stripe** (Checkout + webhook), factures PDF avec TVA, mentions légales, CGV/CGU, politique RGPD.
-2. **Vérification des artisans** : SIRET contrôlé via l'API Sirene (INSEE), attestation d'assurance décennale, statut RGE.
-3. **Vérification du client** : code SMS sur le téléphone avant publication, pour ne vendre que des contacts fiables.
-4. **Notifications** : e-mail/SMS à l'artisan quand un projet de sa zone arrive, au client quand un artisan le prend.
-5. **Base PostgreSQL**, hébergement, sauvegardes, mot de passe oublié, limitation des tentatives de connexion.
+1. 🟡 **Paiement Stripe** (Checkout + webhook, idempotent) prêt, activé par une clé ; sinon paiement simulé. ✅ Factures numérotées avec TVA 20 %, imprimables en PDF. ✅ Mentions légales, CGU, CGV artisans, confidentialité, cookies (modèles à compléter et faire relire).
+2. ✅ **Vérification des artisans** : clé de contrôle du SIRET, contrôle INSEE via l'API publique Recherche d'entreprises (sans clé), dépôt de l'attestation décennale et du RGE, validation par l'admin, badges publics.
+3. 🟡 **Code SMS** obligatoire avant la publication d'un projet (6 chiffres, 10 min, 5 essais). Les SMS sont simulés tant qu'aucun fournisseur n'est branché.
+4. 🟡 **Notifications** dans l'application (cloche + notification du navigateur), e-mail et SMS (simulés, visibles dans Admin › Envois), préférences par artisan.
+5. ✅ Mot de passe oublié, verrouillage après 5 erreurs, limite par adresse IP, nouvelle session à la connexion, en-têtes de sécurité. ✅ Sauvegardes (`npm run backup`) et Dockerfile. ⏸️ **PostgreSQL non fait** : SQLite suffit largement au démarrage ; la migration se fera au moment de choisir l'hébergeur.
 
-## Pour les artisans (augmenter les ventes de contacts)
-6. **Remboursement automatique** si le contact est faux ou injoignable (signalement sous 72 h), clé de la confiance.
-7. Alertes personnalisées (rayon en km autour de l'entreprise plutôt que par département).
-8. Exclusivité : option pour débloquer un projet seul, à prix plus élevé.
-9. Abonnement mensuel en complément des packs (crédits inclus, remise).
-10. Devis en ligne directement dans la plateforme, avec signature électronique.
-11. Application mobile (PWA) avec notifications push et appel en un geste.
-12. Statistiques : taux de transformation, chiffre d'affaires gagné, retour sur investissement des crédits.
+## Pour les artisans
+6. ✅ **Remboursement** des contacts signalés sous 72 h : automatique si le motif est vérifiable ou si l'artisan signale peu, sinon examen par l'admin. La place libérée est remise en vente.
+7. ✅ **Alertes par rayon en km** autour de l'entreprise (+ départements), tri « les plus proches ».
+8. ✅ **Exclusivité** : 3× le prix, réservé au premier artisan.
+9. ✅ **Abonnement Pro** : 49 € HT/mois, 20 crédits, -15 % sur chaque contact, résiliable.
+10. ✅ **Devis en ligne** (lignes, TVA 5,5/10/20 %, acompte) et **signature électronique simple** (tracé, nom, horodatage, IP, empreinte SHA-256). Ce n'est pas une signature qualifiée eIDAS.
+11. 🟡 **Application installable (PWA)** avec mode hors ligne et notifications du navigateur quand l'appli est ouverte. ⏸️ Les notifications push (appli fermée) demandent un site en HTTPS et des clés VAPID : à faire au déploiement.
+12. ✅ **Statistiques** : taux de transformation, chiffre d'affaires signé, retour sur investissement, par métier et par mois.
 
 ## Pour les particuliers
-13. Ajout de photos et plans au projet.
-14. Estimation indicative de prix par type de travaux pour aider à fixer le budget.
-15. Messagerie intégrée pour ne pas donner son numéro (masquage du numéro via un numéro relais).
-16. Guide des aides (MaPrimeRénov', CEE, éco-PTZ) pour la rénovation énergétique.
-17. Comparateur de devis reçus côte à côte.
-18. Suivi de chantier : étapes, paiements échelonnés, réception des travaux.
+13. ✅ **Photos** (5 maximum, aperçu et suppression avant envoi).
+14. ✅ **Estimation de prix** affichée pendant le dépôt + page « Prix des travaux » (fourchettes indicatives à affiner).
+15. ✅ **Messagerie intégrée** par mise en relation. ⏸️ Numéro de téléphone relais non fait (nécessite un opérateur de téléphonie payant).
+16. ✅ **Guide des aides** (MaPrimeRénov', CEE, éco-PTZ, TVA réduite) avec test d'éligibilité simple et renvoi vers France Rénov'.
+17. ✅ **Comparateur de devis** côte à côte (prix, notes, garanties, délais, postes).
+18. ✅ **Suivi de chantier** : étapes, échéancier d'acompte et de solde (déclaré par le client, confirmé par l'artisan), réception avec réserves.
 
 ## Pour la plateforme
-19. Annuaire public d'artisans par ville et par métier (pages optimisées pour Google).
-20. Modération des projets et des avis, détection de doublons et de fraude.
-21. Prix dynamique des contacts selon la demande locale.
-22. Parrainage entre artisans, programme de fidélité.
-23. Mesure d'audience et tableau de bord de pilotage (conversion du formulaire étape par étape).
-24. Tests automatisés et intégration continue.
+19. ✅ **Annuaire public** par métier et département, sitemap.xml, robots.txt, balises de description, données structurées schema.org.
+20. ✅ **Modération** : coordonnées ou mots interdits dans l'annonce, doublons, téléphone partagé entre comptes ; avis signalables et masquables ; suspension de comptes.
+21. ✅ **Prix dynamique** : -20 % s'il y a peu d'artisans sur la zone, +20 % s'il y en a beaucoup.
+22. ✅ **Parrainage** (code et lien de partage) et **fidélité** (3 crédits tous les 50 dépensés).
+23. ✅ **Mesure d'audience interne** sans cookie tiers : visiteurs, pages vues, entonnoir du formulaire étape par étape.
+24. ✅ **16 tests automatisés** et intégration continue GitHub Actions (tests + audit de sécurité des dépendances).

@@ -1,6 +1,6 @@
 <%- include('partials/head') %>
 <div class="container page">
-<form class="wizard" id="wizard" method="post" action="/projet/nouveau" novalidate data-logged="<%= user ? 1 : 0 %>">
+<form class="wizard" id="wizard" method="post" action="/projet/nouveau?_csrf=<%= csrf %>" enctype="multipart/form-data" novalidate data-logged="<%= user ? 1 : 0 %>">
   <input type="hidden" name="_csrf" value="<%= csrf %>">
   <div class="row small muted"><span id="stepLabel">Étape 1</span><span class="spacer"></span><span>⏱ 2 minutes · gratuit</span></div>
   <div class="progress" aria-hidden="true"><% for (let i = 0; i < (user ? 4 : 5); i++) { %><i></i><% } %></div>
@@ -43,6 +43,11 @@
       </div>
     </div>
     <div class="field">
+      <label>Photos <span class="muted small">(facultatif, 5 maximum)</span></label>
+      <label class="drop" id="drop"><input type="file" name="photos" id="photos" accept="image/jpeg,image/png,image/webp" multiple>📷 Ajouter des photos du chantier<div class="hint">Les artisans estiment mieux avec des photos. JPG ou PNG, 5 Mo maximum chacune.</div></label>
+      <div class="photos" id="previews"></div>
+    </div>
+    <div class="field">
       <label for="title">Titre de l'annonce <span class="muted small">(facultatif)</span></label>
       <input type="text" id="title" name="title" maxlength="120" value="<%= v.title || '' %>" placeholder="Généré automatiquement si vide">
     </div>
@@ -50,6 +55,7 @@
 
   <section class="wstep" data-step="3">
     <h1>Budget et délai</h1>
+    <div class="estimate" id="estimate" hidden><b>💡 Prix constatés pour ce type de travaux</b> <span class="muted small">(indicatif)</span><table id="estimateRows"></table><a class="small" href="/prix-travaux" target="_blank">Tous les prix</a></div>
     <div class="field" data-required="budget">
       <label>Quel budget envisagez-vous ?</label>
       <div class="chips"><% BUDGETS.forEach(b => { %><label class="choice"><input type="radio" name="budget" value="<%= b.slug %>" <%= v.budget===b.slug?'checked':'' %>><span><%= b.label %></span></label><% }) %></div>
@@ -74,10 +80,12 @@
       <label for="city">Ville</label>
       <input type="text" id="city" name="city" list="cities" autocomplete="address-level2" value="<%= v.city || '' %>" placeholder="Remplie automatiquement à partir du code postal">
       <datalist id="cities"></datalist>
+      <input type="hidden" name="lat" id="lat" value="<%= v.lat || '' %>"><input type="hidden" name="lng" id="lng" value="<%= v.lng || '' %>">
       <div class="err-msg">Indiquez la ville.</div>
     </div>
   </section>
 
+  <script type="application/json" id="estimatesData"><%- JSON.stringify(estimates).replace(/</g, '\\u003c') %></script>
   <% if (!user) { %>
   <section class="wstep" data-step="5">
     <h1>Où les artisans peuvent-ils vous joindre ?</h1>
@@ -90,6 +98,7 @@
     <div class="field" data-pattern="^\S+@\S+\.\S+$"><label for="email">E-mail</label><input type="email" id="email" name="email" autocomplete="email" value="<%= v.email || '' %>"><div class="err-msg">Adresse e-mail invalide.</div></div>
     <div class="field" data-minlen="8"><label for="password">Créez un mot de passe</label><input type="password" id="password" name="password" autocomplete="new-password"><div class="hint">8 caractères minimum, pour suivre votre projet.</div><div class="err-msg">8 caractères minimum.</div></div>
     <div class="field" data-checked="consent"><label class="check"><input type="checkbox" name="consent" value="1" <%= v.consent?'checked':'' %>> J'accepte que mes coordonnées soient transmises à <%= MAX_UNLOCKS %> artisans maximum pour ce projet.</label><div class="err-msg">Nécessaire pour être recontacté.</div></div>
+    <p class="small muted">Un code de vérification vous sera envoyé par SMS. <a href="/legal/confidentialite" target="_blank">Comment vos données sont utilisées</a>.</p>
     <p class="small muted">Déjà inscrit ? <a href="/connexion">Connectez-vous</a> avant de déposer le projet.</p>
   </section>
   <% } %>

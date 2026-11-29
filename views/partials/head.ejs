@@ -5,10 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f6e64">
 <title><%= title %> · <%= BRAND %></title>
+<meta name="description" content="<%= meta.description %>">
+<meta property="og:title" content="<%= title %> · <%= BRAND %>">
+<meta property="og:description" content="<%= meta.description %>">
+<meta property="og:type" content="website">
+<link rel="canonical" href="<%= BASE_URL %><%= path %>">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="stylesheet" href="/style.css">
 <script>document.documentElement.classList.remove('no-js')</script>
 </head>
-<body class="<%= user && user.role !== 'admin' ? 'has-tabbar' : '' %>">
+<body class="<%= user && user.role !== 'admin' ? 'has-tabbar' : '' %>" data-csrf="<%= csrf %>">
+<a class="skip" href="#contenu">Aller au contenu</a>
 <header class="topbar">
   <div class="container">
     <a class="logo" href="<%= user ? (user.role==='artisan' ? '/artisan' : user.role==='admin' ? '/admin' : '/client') : '/' %>"><span class="logo-mark">B</span>Batimatch<span class="dot">.</span></a>
@@ -16,28 +25,42 @@
     <nav class="nav" aria-label="Navigation principale">
       <% if (!user) { %>
         <a href="/comment-ca-marche" class="<%= path==='/comment-ca-marche'?'active':'' %>">Comment ça marche</a>
+        <a href="/prix-travaux" class="<%= path==='/prix-travaux'?'active':'' %>">Prix</a>
+        <a href="/aides-renovation" class="<%= path==='/aides-renovation'?'active':'' %>">Aides</a>
         <a href="/tarifs" class="<%= path==='/tarifs'?'active':'' %>">Espace pro</a>
         <a href="/connexion">Connexion</a>
         <a class="btn btn-accent btn-sm" style="color:#fff" href="/projet/nouveau">Déposer un projet</a>
       <% } else if (user.role === 'client') { %>
         <a href="/client" class="<%= path.startsWith('/client')?'active':'' %>">Mes projets</a>
+        <a href="/messages" class="<%= path.startsWith('/messages')?'active':'' %>">Messages</a>
+        <a href="/aides-renovation" class="<%= path==='/aides-renovation'?'active':'' %>">Aides</a>
+        <a href="/notifications" class="bell" aria-label="Notifications">🔔<% if (unread) { %><span class="dot-count" data-unread><%= unread %></span><% } %></a>
         <a class="btn btn-accent btn-sm" style="color:#fff" href="/projet/nouveau">+ Nouveau projet</a>
         <form method="post" action="/deconnexion"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-link" style="padding:8px 12px">Déconnexion</button></form>
       <% } else if (user.role === 'artisan') { %>
         <a href="/artisan" class="<%= path==='/artisan'||path.startsWith('/artisan/projet')?'active':'' %>">Projets</a>
-        <a href="/artisan/contacts" class="<%= path==='/artisan/contacts'?'active':'' %>">Mes contacts</a>
+        <a href="/artisan/contacts" class="<%= path==='/artisan/contacts'||path.startsWith('/devis')||path.startsWith('/chantier')?'active':'' %>">Contacts</a>
+        <a href="/messages" class="<%= path.startsWith('/messages')?'active':'' %>">Messages</a>
+        <a href="/artisan/stats" class="<%= path==='/artisan/stats'?'active':'' %>">Stats</a>
         <a href="/artisan/profil" class="<%= path==='/artisan/profil'?'active':'' %>">Profil</a>
+        <a href="/notifications" class="bell" aria-label="Notifications">🔔<% if (unread) { %><span class="dot-count" data-unread><%= unread %></span><% } %></a>
         <a class="credit-pill" href="/artisan/credits">🪙 <%= user.credits %> crédits</a>
         <form method="post" action="/deconnexion"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-link" style="padding:8px 12px">Déconnexion</button></form>
       <% } else { %>
-        <a href="/admin" class="active">Administration</a>
+        <a href="/admin" class="<%= path==='/admin'?'active':'' %>">Tableau de bord</a>
+        <a href="/admin/moderation" class="<%= path==='/admin/moderation'?'active':'' %>">Modération</a>
+        <a href="/admin/artisans" class="<%= path==='/admin/artisans'?'active':'' %>">Artisans</a>
+        <a href="/admin/clients" class="<%= path==='/admin/clients'?'active':'' %>">Particuliers</a>
+        <a href="/admin/envois" class="<%= path==='/admin/envois'?'active':'' %>">Envois</a>
         <form method="post" action="/deconnexion"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-link" style="padding:8px 12px">Déconnexion</button></form>
       <% } %>
     </nav>
+    <% if (user && user.role !== 'admin') { %><a class="bell mobile-only" href="/notifications" aria-label="Notifications">🔔<% if (unread) { %><span class="dot-count" data-unread><%= unread %></span><% } %></a><% } %>
     <% if (user && user.role === 'artisan') { %><a class="credit-pill mobile-only" href="/artisan/credits" style="display:inline-flex">🪙 <%= user.credits %></a><% } %>
+    <% if (user && user.role === 'admin') { %><details class="mobile-only admin-menu"><summary class="btn btn-ghost btn-sm">Menu</summary><div class="card"><a href="/admin">Tableau de bord</a><a href="/admin/moderation">Modération</a><a href="/admin/artisans">Artisans</a><a href="/admin/clients">Particuliers</a><a href="/admin/envois">Envois</a></div></details><% } %>
     <% if (!user) { %><a class="btn btn-ghost btn-sm mobile-only" href="/connexion">Connexion</a><% } %>
   </div>
 </header>
-<style>@media (min-width:820px){.mobile-only{display:none!important}}</style>
-<main>
+<% if (DEMO && PAYMENT_MODE === 'simule' && user && user.role === 'artisan') { %><div class="demo-strip">Démo · paiements simulés</div><% } %>
+<main id="contenu">
 <% if (flash) { %><div class="container" style="padding-top:16px"><div class="alert alert-<%= flash.type %>" role="status"><%= flash.msg %></div></div><% } %>

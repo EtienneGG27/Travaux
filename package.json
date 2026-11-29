@@ -1,11 +1,14 @@
 {
   "name": "batimatch",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Plateforme de mise en relation entre particuliers et artisans du bâtiment (démo)",
   "main": "server.js",
   "scripts": {
     "start": "node --no-warnings server.js",
+    "dev": "LOG_OUTBOX=1 node --no-warnings --watch server.js",
+    "test": "node --no-warnings --test --test-concurrency=1 \"test/**/*.test.js\"",
+    "backup": "node --no-warnings scripts/backup.js",
     "reset": "rm -f data.sqlite data.sqlite-wal data.sqlite-shm && node --no-warnings server.js"
   },
   "engines": {

@@ -1,0 +1,15 @@
+<%- include('partials/head') %>
+<div class="container page">
+  <h1>Annuaire des artisans</h1>
+  <p class="muted">Des entreprises dont le SIRET est vérifié, avec les avis de leurs clients.</p>
+  <% const deps = [...new Set(rows.map(r => r.d))]; %>
+  <% if (!deps.length) { %><p class="muted">Aucun artisan inscrit pour l'instant.</p><% } %>
+  <div class="grid grid-3">
+  <% deps.forEach(d => { %>
+    <div class="card"><h2 style="font-size:1.1rem">Département <%= d %></h2>
+      <ul style="padding-left:18px;margin:0"><% rows.filter(r => r.d === d).forEach(r => { %><li><a href="/artisans/<%= r.t %>/<%= d %>"><%= cat(r.t).label %></a> <span class="muted small">(<%= r.n %>)</span></li><% }) %></ul>
+    </div>
+  <% }) %>
+  </div>
+</div>
+<%- include('partials/foot') %>

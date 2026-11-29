@@ -1,18 +1,20 @@
 <%- include('partials/head') %>
 <div class="container page" style="max-width:440px">
   <h1>Connexion</h1>
+  <% if (DEMO) { %><% } %>
   <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
   <form id="login" method="post" action="/connexion" class="card">
     <input type="hidden" name="_csrf" value="<%= csrf %>">
     <div class="field"><label for="email">E-mail</label><input type="email" id="email" name="email" autocomplete="email" required value="<%= email %>"></div>
     <div class="field"><label for="password">Mot de passe</label><input type="password" id="password" name="password" autocomplete="current-password" required></div>
     <button class="btn btn-primary btn-lg btn-block">Se connecter</button>
-    <div class="demo-accounts" style="margin-top:16px">
+    <p class="center small" style="margin:12px 0 0"><a href="/mot-de-passe-oublie">Mot de passe oublié ?</a></p>
+    <% if (DEMO) { %><div class="demo-accounts" style="margin-top:16px">
       <span class="muted">Comptes de démonstration :</span><br>
       <button type="button" class="btn btn-ghost btn-sm" data-demo="client@batimatch.test">Particulier</button>
       <button type="button" class="btn btn-ghost btn-sm" data-demo="artisan@batimatch.test">Artisan</button>
       <button type="button" class="btn btn-ghost btn-sm" data-demo="admin@batimatch.test">Admin</button>
-    </div>
+    </div><% } %>
   </form>
   <p class="center" style="margin-top:20px">Pas encore de compte ?<br><a href="/projet/nouveau">Déposer un projet</a> · <a href="/inscription/artisan">Inscription artisan</a></p>
 </div>

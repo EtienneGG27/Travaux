@@ -1,18 +1,23 @@
 <%- include('partials/head') %>
 <div class="container narrow page center">
   <div class="empty">
+    <% if (p.moderation !== 'ok') { %>
+    <div class="ico">🔎</div><h1>Projet reçu, en cours de vérification</h1>
+    <p class="muted">Notre équipe le relit (en général en moins de 2 heures) avant de le diffuser aux artisans. Vous serez prévenu.</p>
+    <% } else { %>
     <div class="ico">🎉</div>
-    <h1>Votre projet est en ligne !</h1>
+    <h1>Votre projet est en ligne !</h1><% } %>
     <p class="muted">« <%= p.title %> » à <%= p.city %>.</p>
     <div class="card" style="text-align:left;margin:20px 0">
       <b>Et maintenant ?</b>
       <ol class="muted" style="margin:8px 0 0;padding-left:20px">
-        <li><%= matching > 0 ? `${matching} artisan(s) de votre secteur viennent d'être prévenus.` : 'Les artisans de votre secteur sont prévenus.' %></li>
+        <li><%= p.moderation !== 'ok' ? 'Après validation, les artisans de votre secteur seront prévenus.' : matching > 0 ? `${matching} artisan(s) de votre secteur viennent d'être prévenus.` : 'Les artisans de votre secteur sont prévenus.' %></li>
         <li>Jusqu'à <%= MAX_UNLOCKS %> d'entre eux vous appelleront, généralement sous 24 h.</li>
         <li>Suivez qui a pris votre projet depuis votre espace, et clôturez-le quand vous avez trouvé.</li>
       </ol>
     </div>
     <a class="btn btn-primary btn-lg btn-block" href="/client/projet/<%= p.id %>">Suivre mon projet</a>
+    <p class="small muted" style="margin-top:14px">Travaux de rénovation énergétique ? <a href="/aides-renovation">Découvrez les aides</a> avant de signer un devis.</p>
   </div>
 </div>
 <%- include('partials/foot') %>

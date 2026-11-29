@@ -1,0 +1,16 @@
+<%- include('partials/head') %>
+<div class="container narrow page">
+  <h1>Messages</h1>
+  <% if (!threads.length) { %><div class="card empty"><div class="ico">💬</div><p class="muted"><%= user.role === 'artisan' ? 'Débloquez un contact pour échanger avec le client.' : 'Les artisans intéressés par vos projets pourront vous écrire ici.' %></p></div><% } %>
+  <div class="card" style="padding-top:4px;padding-bottom:4px">
+  <% threads.forEach(t => { %>
+    <a class="thread-item notif <%= t.unread ? 'unread' : '' %>" href="/messages/<%= t.id %>">
+      <div class="lead-ico"><%= user.role === 'artisan' ? '👤' : '🧰' %></div>
+      <div style="flex:1;min-width:0"><b><%= user.role === 'artisan' ? `${t.first_name} ${t.last_name}` : t.company %></b> <span class="small muted">· <%= t.title %></span>
+        <div class="last"><%= t.last || 'Démarrer la conversation' %></div></div>
+      <% if (t.unread) { %><span class="badge badge-accent"><%= t.unread %></span><% } %>
+    </a>
+  <% }) %>
+  </div>
+</div>
+<%- include('partials/foot') %>

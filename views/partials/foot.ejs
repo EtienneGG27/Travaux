@@ -4,26 +4,30 @@
     <div>
       <a class="logo" href="/"><span class="logo-mark">B</span>Batimatch<span class="dot">.</span></a>
       <p style="margin-top:10px">La mise en relation simple entre particuliers et artisans du bâtiment.</p>
-      <p class="small">Version de démonstration · paiements en mode test, aucun débit réel.</p>
+      <% if (PAYMENT_MODE === 'simule') { %><p class="small">Version de démonstration · paiements en mode test, aucun débit réel.</p><% } %>
     </div>
-    <div><b>Particuliers</b><ul><li><a href="/projet/nouveau">Déposer un projet</a></li><li><a href="/comment-ca-marche">Comment ça marche</a></li></ul></div>
-    <div><b>Artisans</b><ul><li><a href="/inscription/artisan">Devenir partenaire</a></li><li><a href="/tarifs">Tarifs</a></li></ul></div>
+    <div><b>Particuliers</b><ul><li><a href="/projet/nouveau">Déposer un projet</a></li><li><a href="/prix-travaux">Prix des travaux</a></li><li><a href="/aides-renovation">Aides à la rénovation</a></li><li><a href="/annuaire">Annuaire des artisans</a></li></ul></div>
+    <div><b>Artisans</b><ul><li><a href="/inscription/artisan">Devenir partenaire</a></li><li><a href="/tarifs">Tarifs</a></li><li><a href="/comment-ca-marche">Comment ça marche</a></li></ul></div>
+    <div><b>Informations</b><ul><li><a href="/legal/mentions-legales">Mentions légales</a></li><li><a href="/legal/cgu">CGU</a></li><li><a href="/legal/cgv-artisans">CGV artisans</a></li><li><a href="/legal/confidentialite">Confidentialité</a></li><li><a href="/legal/cookies">Cookies</a></li></ul></div>
   </div>
 </footer>
 <% if (user && user.role === 'client') { %>
 <nav class="tabbar" aria-label="Navigation mobile">
-  <a href="/client" class="<%= path.startsWith('/client')?'active':'' %>"><span class="ico">📋</span>Mes projets</a>
+  <a href="/client" class="<%= path.startsWith('/client')||path.startsWith('/chantier')||path.startsWith('/devis')?'active':'' %>"><span class="ico">📋</span>Projets</a>
+  <a href="/messages" class="<%= path.startsWith('/messages')?'active':'' %>"><span class="ico">💬</span>Messages</a>
   <a href="/projet/nouveau" class="<%= path==='/projet/nouveau'?'active':'' %>"><span class="ico">➕</span>Nouveau</a>
-  <form method="post" action="/deconnexion" style="flex:1;display:flex"><input type="hidden" name="_csrf" value="<%= csrf %>"><button><span class="ico">↩︎</span>Quitter</button></form>
+  <a href="/aides-renovation" class="<%= path==='/aides-renovation'?'active':'' %>"><span class="ico">💡</span>Aides</a>
 </nav>
 <% } else if (user && user.role === 'artisan') { %>
 <nav class="tabbar" aria-label="Navigation mobile">
   <a href="/artisan" class="<%= path==='/artisan'||path.startsWith('/artisan/projet')?'active':'' %>"><span class="ico">🔎</span>Projets</a>
-  <a href="/artisan/contacts" class="<%= path==='/artisan/contacts'?'active':'' %>"><span class="ico">📞</span>Contacts</a>
-  <a href="/artisan/credits" class="<%= path.startsWith('/artisan/credits')||path.startsWith('/artisan/paiement')?'active':'' %>"><span class="ico">🪙</span>Crédits</a>
-  <a href="/artisan/profil" class="<%= path==='/artisan/profil'?'active':'' %>"><span class="ico">👤</span>Profil</a>
+  <a href="/artisan/contacts" class="<%= path==='/artisan/contacts'||path.startsWith('/devis')||path.startsWith('/chantier')?'active':'' %>"><span class="ico">📞</span>Contacts</a>
+  <a href="/messages" class="<%= path.startsWith('/messages')?'active':'' %>"><span class="ico">💬</span>Messages</a>
+  <a href="/artisan/credits" class="<%= path.startsWith('/artisan/credits')||path.startsWith('/artisan/paiement')||path.startsWith('/artisan/parrainage')?'active':'' %>"><span class="ico">🪙</span>Crédits</a>
+  <a href="/artisan/profil" class="<%= path==='/artisan/profil'||path==='/artisan/stats'?'active':'' %>"><span class="ico">👤</span>Moi</a>
 </nav>
 <% } %>
+<div id="install" class="install-banner" hidden><span>📲 Installez Batimatch sur votre téléphone</span><button class="btn btn-primary btn-sm" id="installBtn">Installer</button><button class="btn-link" id="installClose" aria-label="Fermer">✕</button></div>
 <script src="/app.js"></script>
 </body>
 </html>

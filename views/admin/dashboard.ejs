@@ -1,0 +1,40 @@
+<%- include('../partials/head') %>
+<div class="container page">
+  <div class="page-head"><h1>Tableau de bord</h1><span class="spacer"></span><% if (s.toModerate) { %><a class="btn btn-accent btn-sm" href="/admin/moderation">⚠️ <%= s.toModerate %> élément(s) à traiter</a><% } %></div>
+  <% if (PAYMENT_MODE === 'simule') { %><div class="test-banner">🧪 Chiffre d'affaires calculé sur des paiements de test.</div><% } %>
+  <div class="grid grid-4" style="margin-bottom:20px">
+    <div class="kpi"><b><%= s.clients %></b><span>particuliers</span></div>
+    <div class="kpi"><b><%= s.artisans %></b><span>artisans · <%= s.subscribers %> abonnés</span></div>
+    <div class="kpi"><b><%= s.open %> / <%= s.projects %></b><span>projets ouverts / publiés</span></div>
+    <div class="kpi"><b><%= s.unlocks %></b><span>contacts vendus · <%= s.projects ? (s.unlocks / s.projects).toFixed(1) : 0 %>/projet</span></div>
+    <div class="kpi"><b><%= eur(s.revenue) %></b><span>ventes HT (total)</span></div>
+    <div class="kpi"><b><%= eur(s.revenue30) %></b><span>ventes HT (30 jours)</span></div>
+    <div class="kpi"><b><%= s.quotesSigned %></b><span>devis signés</span></div>
+    <div class="kpi"><b><%= eur(s.gmv) %></b><span>volume de travaux signés</span></div>
+  </div>
+  <div class="grid grid-2">
+    <div class="card"><h2>Entonnoir du dépôt de projet <span class="small muted">(30 j)</span></h2>
+      <% const rows = [['Formulaire ouvert', funnel.debut], ...funnel.steps.map(s => [`Étape ${s.k}`, s.n]), ['Envoyé', funnel.envoye], ['Publié (téléphone vérifié)', funnel.publie]]; const mx = Math.max(1, ...rows.map(r => r[1])); %>
+      <div class="bars"><% rows.forEach(r => { %><div class="bar"><span><%= r[0] %></span><i style="width:<%= r[1] / mx * 100 %>%"></i><span><%= r[1] %></span></div><% }) %></div>
+      <p class="small muted" style="margin-top:10px">Taux de conversion : <b><%= funnel.debut ? Math.round(funnel.publie / funnel.debut * 100) : 0 %> %</b> des visiteurs qui ouvrent le formulaire publient un projet.</p>
+    </div>
+    <div class="card"><h2>Audience <span class="small muted">(30 j)</span></h2>
+      <p><b><%= visits %></b> visiteurs uniques</p>
+      <% const mp = Math.max(1, ...topPages.map(p => p.n)); %>
+      <div class="bars"><% topPages.forEach(p => { %><div class="bar alt"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><%= p.p %></span><i style="width:<%= p.n / mp * 100 %>%"></i><span><%= p.n %></span></div><% }) %></div>
+      <p class="small muted" style="margin-top:10px">Mesure interne, sans cookie tiers.</p>
+    </div>
+  </div>
+  <h2 style="margin-top:24px">Derniers projets</h2>
+  <div class="card table-wrap"><table>
+    <tr><th>Projet</th><th>Client</th><th>Lieu</th><th>Contacts</th><th>Statut</th></tr>
+    <% projects.forEach(p => { %><tr><td><%= cat(p.category).icon %> <%= p.title %><div class="small muted"><%= ago(p.created_at) %><%= !p.published ? ' · tél. non vérifié' : '' %><%= p.moderation !== 'ok' ? ` · modération : ${p.moderation}` : '' %></div></td><td><%= p.first_name %> <%= p.last_name %></td><td><%= p.postal_code %> <%= p.city %></td><td><%= p.unlocks %>/<%= p.exclusive ? 1 : MAX_UNLOCKS %></td>
+      <td><form method="post" action="/admin/projet/<%= p.id %>/statut"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="<%= p.status==='open'?'closed':'open' %>"><button class="btn btn-ghost btn-sm"><%= p.status==='open' ? 'Ouvert · fermer' : 'Fermé · rouvrir' %></button></form></td></tr><% }) %>
+  </table></div>
+  <h2 style="margin-top:24px">Dernières transactions</h2>
+  <div class="card table-wrap"><table>
+    <tr><th>Date</th><th>Artisan</th><th>Opération</th><th>Crédits</th><th>HT</th></tr>
+    <% tx.forEach(t => { %><tr><td class="small"><%= ago(t.created_at) %></td><td><%= t.company %></td><td><%= t.label %></td><td class="<%= t.credits>0?'pos':'neg' %>"><%= t.credits>0?'+':'' %><%= t.credits %></td><td><%= t.amount_eur ? eur(t.amount_eur) : '—' %></td></tr><% }) %>
+  </table></div>
+</div>
+<%- include('../partials/foot') %>

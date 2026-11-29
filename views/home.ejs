@@ -11,7 +11,7 @@
       </select>
       <button class="btn btn-accent btn-lg">Recevoir des devis</button>
     </form>
-    <div class="trust"><span>✓ 100 % gratuit pour les particuliers</span><span>✓ <%= MAX_UNLOCKS %> artisans maximum</span><span>✓ Entreprises vérifiées (SIRET)</span></div>
+    <div class="trust"><span>✓ 100 % gratuit pour les particuliers</span><span>✓ <%= MAX_UNLOCKS %> artisans maximum</span><span>✓ SIRET et assurance vérifiés</span><span>✓ Devis signés en ligne</span></div>
   </div>
 </section>
 
@@ -31,7 +31,7 @@
     <div class="grid grid-3 steps" style="margin-top:20px">
       <div class="step"><h3>Décrivez votre projet</h3><p class="muted">Quelques questions simples : type de travaux, budget, délai, ville.</p></div>
       <div class="step"><h3>Les artisans vous contactent</h3><p class="muted">Seuls des pros de votre secteur, et au maximum <%= MAX_UNLOCKS %>, pour ne pas être submergé d'appels.</p></div>
-      <div class="step"><h3>Comparez et choisissez</h3><p class="muted">Consultez leurs profils et avis, comparez les devis, puis notez l'artisan retenu.</p></div>
+      <div class="step"><h3>Comparez et choisissez</h3><p class="muted">Échangez par messagerie, comparez les devis côte à côte et signez en ligne.</p></div>
     </div>
     <div class="center" style="margin-top:24px"><a class="btn btn-primary btn-lg" href="/projet/nouveau">Déposer mon projet gratuitement</a></div>
   </div>
@@ -43,12 +43,20 @@
     <h2>Ils ont trouvé leur artisan</h2>
     <div class="grid grid-3">
       <% reviews.forEach(r => { %>
-        <div class="card"><div class="stars"><%= '★'.repeat(r.rating) %><%= '☆'.repeat(5-r.rating) %></div><p>« <%= r.comment %> »</p><p class="small muted"><%= r.first_name %>, à propos de <%= r.company %></p></div>
+        <div class="card"><div class="stars"><%= '★'.repeat(r.rating) %><%= '☆'.repeat(5-r.rating) %></div><p>« <%= r.comment %> »</p><p class="small muted"><%= r.first_name %>, à propos de <a href="/artisans/<%= r.artisan_id %>"><%= r.company %></a></p></div>
       <% }) %>
     </div>
   </div>
 </section>
 <% } %>
+
+<section class="section section-alt">
+  <div class="container grid grid-3">
+    <a class="card lead-card" href="/prix-travaux"><div class="lead-ico">💶</div><h3 style="margin-top:10px">Combien coûtent vos travaux ?</h3><p class="muted small">Des fourchettes de prix indicatives pour chaque type de chantier.</p></a>
+    <a class="card lead-card" href="/aides-renovation"><div class="lead-ico">🏛️</div><h3 style="margin-top:10px">Les aides à la rénovation</h3><p class="muted small">MaPrimeRénov', CEE, éco-PTZ, TVA réduite : ce que vous pouvez obtenir.</p></a>
+    <a class="card lead-card" href="/annuaire"><div class="lead-ico">📇</div><h3 style="margin-top:10px">Annuaire des artisans</h3><p class="muted small">Des entreprises au SIRET vérifié, avec leurs avis clients.</p></a>
+  </div>
+</section>
 
 <section class="section">
   <div class="container">
@@ -56,7 +64,7 @@
       <div>
         <span class="badge badge-accent">Vous êtes artisan ?</span>
         <h2 style="margin-top:10px">Des chantiers près de chez vous, sans abonnement.</h2>
-        <p class="muted">Consultez gratuitement les projets de votre zone. Vous ne payez que les contacts qui vous intéressent, à partir de 3 crédits. <%= WELCOME_CREDITS %> crédits offerts à l'inscription.</p>
+        <p class="muted">Alertes dans votre rayon d'intervention, devis signés en ligne, contacts remboursés s'ils sont faux. Vous ne payez que les contacts qui vous intéressent. <%= WELCOME_CREDITS %> crédits offerts à l'inscription.</p>
       </div>
       <div class="row" style="justify-content:flex-start">
         <a class="btn btn-accent btn-lg" href="/inscription/artisan">Créer mon compte pro</a>

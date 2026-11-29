@@ -1,0 +1,36 @@
+<%- include('../partials/head') %>
+<div class="container page">
+  <h1>Modération</h1>
+  <h2>Projets en attente (<%= projects.length %>)</h2>
+  <% if (!projects.length) { %><p class="muted">Rien à modérer.</p><% } %>
+  <% projects.forEach(p => { %><div class="card"><div class="row"><b style="flex:1"><%= cat(p.category).icon %> <%= p.title %></b><span class="badge badge-warn"><%= p.moderation_reason %></span></div>
+    <p class="small" style="white-space:pre-line;margin:8px 0"><%= p.description %></p><div class="small muted"><%= p.first_name %> <%= p.last_name %> · <%= p.email %> · <%= p.postal_code %> <%= p.city %> · <%= ago(p.created_at) %></div>
+    <div class="row" style="margin-top:10px">
+      <form method="post" action="/admin/projet/<%= p.id %>/moderer"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="decision" value="ok"><button class="btn btn-primary btn-sm">✓ Publier</button></form>
+      <form method="post" action="/admin/projet/<%= p.id %>/moderer" class="row" style="gap:6px"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="decision" value="non"><input type="text" name="reason" placeholder="Motif du refus" style="min-height:36px;width:200px"><button class="btn btn-ghost btn-sm">Refuser</button></form>
+    </div></div><% }) %>
+
+  <h2 style="margin-top:24px">Demandes de remboursement (<%= refunds.length %>)</h2>
+  <% if (!refunds.length) { %><p class="muted">Aucune demande.</p><% } %>
+  <% refunds.forEach(r => { %><div class="card"><b><%= r.company %></b> · <%= r.title %> · <%= r.credits_spent %> crédits<div class="small muted">Motif : <%= lbl(REPORT_REASONS, r.report_reason) %> · client <%= r.phone_verified ? 'au téléphone vérifié' : 'non vérifié' %> · historique : <%= r.reports %> signalement(s) sur <%= r.total %> contacts</div>
+    <div class="row" style="margin-top:10px"><% [['ok','✓ Rembourser','btn-primary'],['non','Refuser','btn-ghost']].forEach(([d,l,c]) => { %><form method="post" action="/admin/remboursement/<%= r.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="decision" value="<%= d %>"><button class="btn <%= c %> btn-sm"><%= l %></button></form><% }) %></div></div><% }) %>
+
+  <h2 style="margin-top:24px">Vérification des artisans (<%= checks.length %>)</h2>
+  <% if (!checks.length) { %><p class="muted">Tout est à jour.</p><% } %>
+  <% checks.forEach(a => { %><div class="card"><b><%= a.company %></b> <span class="small muted">· <%= a.first_name %> <%= a.last_name %> · SIRET <%= a.siret %></span>
+    <% if (a.siret_status !== 'verifie') { %><div class="row" style="margin-top:10px"><span class="small" style="flex:1">SIRET : <b><%= a.siret_status %></b>. Contrôle : <a href="https://annuaire-entreprises.data.gouv.fr/rechercher?terme=<%= a.siret.replace(/\s/g,'') %>" target="_blank" rel="noopener">annuaire-entreprises</a></span>
+      <form method="post" action="/admin/artisan/<%= a.id %>/siret"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-ghost btn-sm">Relancer l'INSEE</button></form>
+      <form method="post" action="/admin/artisan/<%= a.id %>/siret"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="force" value="ok"><button class="btn btn-primary btn-sm">Valider</button></form>
+      <form method="post" action="/admin/artisan/<%= a.id %>/siret"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="force" value="ko"><button class="btn btn-ghost btn-sm">Refuser</button></form></div><% } %>
+    <% if (a.insurance_status === 'en_attente') { %><div class="row" style="margin-top:10px"><span class="small" style="flex:1">Décennale <%= a.insurance_expires ? `(fin ${fmtDate(a.insurance_expires)})` : '' %> : <% if (a.insurance_file) { %><a href="/admin/artisan/<%= a.id %>/assurance" target="_blank">voir le document</a><% } else { %>pas de fichier<% } %></span>
+      <% [['ok','Valider','btn-primary'],['non','Refuser','btn-ghost']].forEach(([d,l,c]) => { %><form method="post" action="/admin/artisan/<%= a.id %>/assurance"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="decision" value="<%= d %>"><button class="btn <%= c %> btn-sm"><%= l %></button></form><% }) %></div><% } %>
+    <% if (a.rge_status === 'en_attente') { %><div class="row" style="margin-top:10px"><span class="small" style="flex:1">RGE déclaré · contrôle : <a href="https://france-renov.gouv.fr/annuaire-rge" target="_blank" rel="noopener">annuaire RGE</a></span>
+      <% [['ok','Valider','btn-primary'],['non','Refuser','btn-ghost']].forEach(([d,l,c]) => { %><form method="post" action="/admin/artisan/<%= a.id %>/rge"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="decision" value="<%= d %>"><button class="btn <%= c %> btn-sm"><%= l %></button></form><% }) %></div><% } %>
+  </div><% }) %>
+
+  <h2 style="margin-top:24px">Avis signalés (<%= reviews.length %>)</h2>
+  <% if (!reviews.length) { %><p class="muted">Aucun avis signalé.</p><% } %>
+  <% reviews.forEach(r => { %><div class="card"><span class="stars"><%= '★'.repeat(r.rating) %></span> « <%= r.comment %> » <div class="small muted"><%= r.first_name %> sur <%= r.company %></div>
+    <div class="row" style="margin-top:10px"><% [['masquer','Masquer l’avis','btn-primary'],['garder','Garder','btn-ghost']].forEach(([d,l,c]) => { %><form method="post" action="/admin/avis/<%= r.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="decision" value="<%= d %>"><button class="btn <%= c %> btn-sm"><%= l %></button></form><% }) %></div></div><% }) %>
+</div>
+<%- include('../partials/foot') %>

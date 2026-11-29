@@ -1,6 +1,6 @@
 <%- include('partials/head') %>
 <div class="container narrow page">
-  <span class="badge badge-accent">🎁 <%= WELCOME_CREDITS %> crédits offerts</span>
+  <span class="badge badge-accent">🎁 <%= WELCOME_CREDITS %> crédits offerts<%= v.referral ? ` + ${REFERRAL.referee} avec le parrainage` : "" %></span>
   <h1 style="margin-top:8px">Créer mon compte artisan</h1>
   <p class="muted">Gratuit, sans abonnement. Vous ne payez que les contacts que vous choisissez.</p>
   <% if (errors.length) { %><div class="alert alert-error" role="alert">Merci de corriger :<ul><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul></div><% } %>
@@ -19,7 +19,14 @@
         <% }) %>
       </div>
     </div>
-    <div class="field"><label for="departments">Départements d'intervention</label><input type="text" id="departments" name="departments" required value="<%= v.departments || '' %>" placeholder="Ex. : 75, 92, 93"><div class="hint">Séparez-les par des virgules.</div></div>
+    <h2 style="margin-top:8px">Votre zone d'intervention</h2>
+    <div class="two-col">
+      <div class="field"><label for="base_postal_code">Code postal de l'entreprise</label><input type="text" id="base_postal_code" name="base_postal_code" inputmode="numeric" maxlength="5" value="<%= v.base_postal_code || '' %>"></div>
+      <div class="field"><label for="base_city">Ville</label><input type="text" id="base_city" name="base_city" value="<%= v.base_city || '' %>"></div>
+    </div>
+    <input type="hidden" id="base_lat" name="lat" value="<%= v.lat || '' %>"><input type="hidden" id="base_lng" name="lng" value="<%= v.lng || '' %>">
+    <div class="field"><label for="radius_km">Rayon d'intervention</label><div class="range-row"><input type="range" id="radius_km" name="radius_km" min="5" max="150" step="5" value="<%= v.radius_km || 30 %>" data-out="radiusOut"><b id="radiusOut">30 km</b></div><div class="hint">Vous recevez une alerte pour chaque projet de vos métiers dans ce rayon.</div></div>
+    <div class="field"><label for="departments">Départements supplémentaires <span class="muted small">(facultatif)</span></label><input type="text" id="departments" name="departments" value="<%= v.departments || '' %>" placeholder="Ex. : 75, 92, 93"><div class="hint">Séparez-les par des virgules.</div></div>
     <div class="field"><label for="bio">Présentation <span class="muted small">(facultatif)</span></label><textarea id="bio" name="bio" maxlength="600" style="min-height:90px" placeholder="Années d'expérience, certifications (RGE, Qualibat…), garanties"><%= v.bio || '' %></textarea></div>
     <h2 style="margin-top:8px">Vous</h2>
     <div class="two-col">
@@ -31,6 +38,10 @@
       <div class="field"><label for="email">E-mail</label><input type="email" id="email" name="email" autocomplete="email" required value="<%= v.email || '' %>"></div>
     </div>
     <div class="field"><label for="password">Mot de passe</label><input type="password" id="password" name="password" autocomplete="new-password" minlength="8" required><div class="hint">8 caractères minimum.</div></div>
+    <div class="field"><label class="check"><input type="checkbox" name="rge" value="1" <%= v.rge?'checked':'' %>> Je suis qualifié RGE (je fournirai le certificat)</label></div>
+    <div class="field"><label for="referral">Code de parrainage <span class="muted small">(facultatif, +<%= REFERRAL.referee %> crédits)</span></label><input type="text" id="referral" name="referral" value="<%= v.referral || '' %>" style="text-transform:uppercase"></div>
+    <div class="field"><label class="check"><input type="checkbox" name="cgv" value="1" <%= v.cgv?'checked':'' %>> J'accepte les <a href="/legal/cgv-artisans" target="_blank">conditions générales de vente</a> et les <a href="/legal/cgu" target="_blank">CGU</a>.</label></div>
+    <p class="small muted">Votre SIRET est vérifié automatiquement auprès de l'INSEE. Un code SMS vous sera envoyé pour vérifier votre téléphone.</p>
     <button class="btn btn-accent btn-lg btn-block">Créer mon compte et voir les chantiers</button>
   </form>
 </div>

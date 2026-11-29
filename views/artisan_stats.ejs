@@ -1,0 +1,26 @@
+<%- include('partials/head') %>
+<div class="container page">
+  <h1>Mes statistiques</h1>
+  <div class="grid grid-4" style="margin-bottom:16px">
+    <div class="kpi"><b><%= s.contacts %></b><span>contacts débloqués</span></div>
+    <div class="kpi"><b><%= s.contacts ? Math.round((s.gagnes || 0) / s.contacts * 100) : 0 %> %</b><span>taux de transformation</span></div>
+    <div class="kpi"><b><%= eur(q.ca) %></b><span>chiffre d'affaires signé (HT)</span></div>
+    <div class="kpi"><b><%= roi != null ? `× ${roi.toFixed(1)}` : '—' %></b><span>retour sur investissement</span></div>
+    <div class="kpi"><b><%= eur(spentEur) %></b><span>dépensé en contacts (≈)</span></div>
+    <div class="kpi"><b><%= q.sent %></b><span>devis envoyés</span></div>
+    <div class="kpi"><b><%= q.won || 0 %></b><span>devis signés</span></div>
+    <div class="kpi"><b><%= s.rembourses || 0 %></b><span>contacts remboursés</span></div>
+  </div>
+  <p class="small muted">Le coût d'un crédit est estimé à <%= eur(creditValue) %> d'après vos achats. Retour sur investissement = chiffre d'affaires signé ÷ dépenses en contacts.</p>
+  <div class="grid grid-2" style="margin-top:16px">
+    <div class="card"><h2>Par métier</h2>
+      <% if (!byCat.length) { %><p class="muted">Pas encore de données.</p><% } %>
+      <div class="bars"><% const mx = Math.max(1, ...byCat.map(b => b.n)); byCat.forEach(b => { %><div class="bar"><span><%= cat(b.category).label %></span><i style="width:<%= b.n / mx * 100 %>%"></i><span><%= b.n %> · <%= b.won || 0 %>✓</span></div><% }) %></div>
+    </div>
+    <div class="card"><h2>Contacts par mois</h2>
+      <% if (!monthly.length) { %><p class="muted">Pas encore de données.</p><% } %>
+      <div class="bars"><% const mm = Math.max(1, ...monthly.map(b => b.n)); monthly.forEach(b => { %><div class="bar alt"><span><%= new Date(b.m + '-01').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) %></span><i style="width:<%= b.n / mm * 100 %>%"></i><span><%= b.n %></span></div><% }) %></div>
+    </div>
+  </div>
+</div>
+<%- include('partials/foot') %>

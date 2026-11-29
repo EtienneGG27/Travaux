@@ -1,0 +1,13 @@
+<%- include("../partials/head") %>
+<div class="container narrow page legal">
+<div class="test-banner">Modèle à faire relire par un juriste avant la mise en ligne. Les passages surlignés sont à compléter.</div>
+<h1>Conditions générales de vente – Artisans</h1>
+<h2>1. Crédits</h2><p>Les crédits s'achètent par packs ou via l'abonnement Pro. Ils n'expirent pas et ne sont pas remboursables en argent, sauf obligation légale. Les prix sont indiqués hors taxes ; la TVA au taux de <%= VAT * 100 %> % est ajoutée. Une facture est émise pour chaque paiement.</p>
+<h2>2. Prix d'un contact</h2><p>Le prix dépend du budget du projet, de son urgence et du nombre d'artisans du métier sur la zone (prix ajusté de -20 % à +20 %). Il est affiché avant tout déblocage. L'option exclusivité coûte <%= EXCLUSIVE_FACTOR %> fois le prix normal et réserve le contact à un seul artisan.</p>
+<h2>3. Abonnement Pro</h2><p><%= PLAN.price %> € HT par mois, <%= PLAN.credits %> crédits inclus et <%= PLAN.discount * 100 %> % de remise sur chaque contact. Sans engagement, résiliable à tout moment depuis l'espace Crédits ; la résiliation prend effet à la fin de la période en cours.</p>
+<h2>4. Remboursement des contacts</h2><p>Un contact peut être signalé dans les <%= REFUND_WINDOW_H %> heures suivant son déblocage (numéro faux, client injoignable, projet déjà pourvu, hors zone). Le remboursement en crédits est automatique lorsque le motif est vérifiable ou que l'Artisan signale moins de 20 % de ses contacts ; sinon, la demande est examinée sous 48 h.</p>
+<h2>5. Parrainage et fidélité</h2><p>Le filleul reçoit <%= REFERRAL.referee %> crédits à l'inscription ; le parrain reçoit <%= REFERRAL.referrer %> crédits au premier achat du filleul. <%= LOYALTY.bonus %> crédits sont offerts tous les <%= LOYALTY.every %> crédits dépensés.</p>
+<h2>6. Droit de rétractation</h2><p>L'Artisan agit à titre professionnel : le droit de rétractation des consommateurs ne s'applique pas.</p>
+<h2>7. Suspension</h2><p>Batimatch peut suspendre un compte en cas de fausse déclaration (SIRET, assurance), d'abus de signalements ou de plaintes répétées.</p>
+</div>
+<%- include("../partials/foot") %>

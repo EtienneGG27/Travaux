@@ -1,14 +1,36 @@
 <%- include('partials/head') %>
 <div class="container narrow page">
   <div class="card">
-    <div class="row"><div class="lead-ico" style="width:60px;height:60px;font-size:1.8rem">🧰</div><div><h1 style="margin:0;font-size:1.5rem"><%= a.company %></h1>
-      <div class="muted"><%= a.first_name %> <%= a.last_name[0] %>. · <% if (avg) { %><span class="stars">★</span> <%= avg %> (<%= reviews.length %> avis)<% } else { %>Pas encore d'avis<% } %></div></div></div>
-    <div class="chips" style="margin:14px 0"><% (a.trades||'').split(',').filter(Boolean).forEach(t => { %><span class="badge badge-brand"><%= cat(t).icon %> <%= cat(t).label %></span><% }) %></div>
+    <div class="row"><div class="lead-ico" style="width:60px;height:60px;font-size:1.8rem">🧰</div><div style="flex:1"><h1 style="margin:0;font-size:1.5rem"><%= a.company %></h1>
+      <div class="muted"><%= a.first_name %> <%= a.last_name[0] %>. · <% if (avg) { %><span class="stars">★</span> <%= avg %> (<%= reviews.length %> avis)<% } else { %>Pas encore d'avis<% } %><% if (done) { %> · <%= done %> chantier(s) signé(s) via Batimatch<% } %></div></div></div>
+    <div class="badges" style="margin:14px 0"><%- include('partials/badges', { a }) %></div>
+    <div class="chips" style="margin:0 0 14px"><% (a.trades||'').split(',').filter(Boolean).forEach(t => { %><span class="badge badge-brand"><%= cat(t).icon %> <%= cat(t).label %></span><% }) %></div>
     <% if (a.bio) { %><p><%= a.bio %></p><% } %>
-    <dl class="facts"><dt>Zones</dt><dd><%= (a.departments||'').split(',').join(', ') %></dd><dt>SIRET</dt><dd><%= a.siret %> <span class="badge badge-ok">✓ renseigné</span></dd><dt>Membre</dt><dd>depuis <%= new Date(a.created_at.replace(' ','T')+'Z').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) %></dd></dl>
+    <dl class="facts">
+      <% if (a.base_city) { %><dt>Basé à</dt><dd><%= a.base_city %> · rayon <%= a.radius_km %> km</dd><% } %>
+      <dt>Départements</dt><dd><%= (a.departments||'').split(',').join(', ') %></dd>
+      <dt>SIRET</dt><dd><%= a.siret %></dd>
+      <% if (a.insurance_status === 'validee' && a.insurance_expires) { %><dt>Décennale</dt><dd>valide jusqu'au <%= fmtDate(a.insurance_expires) %></dd><% } %>
+      <dt>Membre</dt><dd>depuis <%= new Date(a.created_at.replace(' ','T')+'Z').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) %></dd>
+    </dl>
   </div>
   <h2 style="margin-top:24px">Avis clients</h2>
+  <p class="small muted">Seuls les particuliers réellement mis en relation avec l'entreprise peuvent laisser un avis.</p>
   <% if (!reviews.length) { %><p class="muted">Aucun avis pour l'instant.</p><% } %>
-  <% reviews.forEach(r => { %><div class="card"><div class="stars"><%= '★'.repeat(r.rating) %><%= '☆'.repeat(5-r.rating) %></div><% if (r.comment) { %><p style="margin:6px 0">« <%= r.comment %> »</p><% } %><div class="small muted"><%= r.first_name %> · <%= ago(r.created_at) %></div></div><% }) %>
+  <% reviews.forEach(r => { %>
+    <div class="card"><div class="stars"><%= '★'.repeat(r.rating) %><%= '☆'.repeat(5-r.rating) %></div><% if (r.comment) { %><p style="margin:6px 0">« <%= r.comment %> »</p><% } %><div class="small muted"><%= r.first_name %> · <%= ago(r.created_at) %></div>
+      <% if (r.reply) { %><div style="margin-top:10px;padding:10px 12px;background:var(--bg);border-radius:10px" class="small"><b>Réponse de l'entreprise :</b> <%= r.reply %></div><% } %>
+      <% if (user && user.id === a.id) { %>
+        <details style="margin-top:8px"><summary class="small">Répondre / signaler</summary>
+          <form method="post" action="/avis/<%= r.id %>/repondre"><input type="hidden" name="_csrf" value="<%= csrf %>"><textarea name="reply" style="min-height:70px"><%= r.reply || '' %></textarea><button class="btn btn-ghost btn-sm" style="margin-top:6px">Publier la réponse</button></form>
+          <form method="post" action="/avis/<%= r.id %>/signaler" style="margin-top:6px"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn-link small"><%= r.reported ? 'Signalé ✓' : 'Signaler cet avis comme abusif' %></button></form>
+        </details>
+      <% } %>
+    </div>
+  <% }) %>
+  <div class="center" style="margin-top:24px"><a class="btn btn-accent btn-lg" href="/projet/nouveau">Déposer un projet</a></div>
 </div>
+<script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'HomeAndConstructionBusiness', name: a.company, url: BASE_URL + '/artisans/' + a.id,
+  address: a.base_city ? { '@type': 'PostalAddress', addressLocality: a.base_city, postalCode: a.base_postal_code, addressCountry: 'FR' } : undefined,
+  aggregateRating: avg ? { '@type': 'AggregateRating', ratingValue: avg, reviewCount: reviews.length } : undefined }).replace(/</g, '\\u003c') %></script>
 <%- include('partials/foot') %>

@@ -1,6 +1,17 @@
 <%- include('partials/head') %>
 <div class="container page">
   <div class="page-head"><div><p class="muted" style="margin:0">Bonjour <%= user.first_name %> 👋</p><h1>Mes projets</h1></div><span class="spacer"></span><a class="btn btn-accent" href="/projet/nouveau">+ Nouveau projet</a></div>
+  <% if (!user.phone_verified) { %><div class="todo"><a href="/verification-telephone">📱 Vérifiez votre numéro pour que vos projets soient diffusés aux artisans.</a></div><% } %>
+  <button class="btn btn-ghost btn-sm" id="askNotif" hidden style="margin-bottom:12px">🔔 Être alerté quand un artisan me contacte</button>
+  <% if (worksites.length) { %>
+    <h2>Mes chantiers</h2>
+    <div class="grid grid-2" style="margin-bottom:24px">
+      <% worksites.forEach(w => { const i = WORKSITE_STEPS.findIndex(s => s.slug === w.status); %>
+        <a class="card lead-card" href="/chantier/<%= w.id %>"><div class="row"><div class="lead-ico">🏗️</div><div style="flex:1"><h3 style="margin:0"><%= w.title %></h3><div class="small muted"><%= w.company %> · devis <%= w.number %></div></div></div>
+          <div class="stepper"><% WORKSITE_STEPS.forEach((s, k) => { %><div class="<%= k <= i ? 'done' : '' %>"><%= s.label %></div><% }) %></div></a>
+      <% }) %>
+    </div>
+  <% } %>
   <% if (!projects.length) { %>
     <div class="card empty"><div class="ico">📝</div><h2>Aucun projet pour l'instant</h2><p class="muted">Décrivez vos travaux, les artisans vous rappellent.</p><a class="btn btn-primary" href="/projet/nouveau">Déposer un projet</a></div>
   <% } %>
@@ -13,11 +24,11 @@
           <h3 style="margin:0"><%= p.title %></h3>
           <div class="lead-meta"><span>📍 <%= p.city %></span><span><%= ago(p.created_at) %></span></div>
         </div>
-        <% if (p.status === 'closed') { %><span class="badge">Clôturé</span><% } else { %><span class="badge badge-ok">En ligne</span><% } %>
+        <% if (!p.published) { %><span class="badge badge-warn">À vérifier</span><% } else if (p.moderation === 'en_attente') { %><span class="badge badge-warn">En vérification</span><% } else if (p.moderation === 'rejete') { %><span class="badge badge-urgent">Refusé</span><% } else if (p.status === 'closed') { %><span class="badge">Clôturé</span><% } else { %><span class="badge badge-ok">En ligne</span><% } %>
       </div>
       <div class="lead-foot">
-        <span class="slots" aria-hidden="true"><% for (let i=0;i<MAX_UNLOCKS;i++){ %><i class="<%= i < p.unlocks ? 'taken':'' %>"></i><% } %></span>
-        <span class="small"><b><%= p.unlocks %></b> artisan<%= p.unlocks>1?'s':'' %> intéressé<%= p.unlocks>1?'s':'' %> sur <%= MAX_UNLOCKS %></span>
+        <span class="slots" aria-hidden="true"><% for (let i=0;i<(p.exclusive?1:MAX_UNLOCKS);i++){ %><i class="<%= i < p.unlocks ? 'taken':'' %>"></i><% } %></span>
+        <span class="small"><b><%= p.unlocks %></b> artisan<%= p.unlocks>1?'s':'' %><% if (p.quotes) { %> · <b><%= p.quotes %></b> devis<% } %><% if (p.unread) { %> · <span class="badge badge-accent">💬 <%= p.unread %></span><% } %></span>
         <span class="spacer"></span><span class="small" style="color:var(--brand);font-weight:600">Voir ›</span>
       </div>
     </a>

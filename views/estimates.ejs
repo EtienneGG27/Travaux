@@ -1,0 +1,15 @@
+<%- include('partials/head') %>
+<div class="container page">
+  <h1>Combien coûtent vos travaux ?</h1>
+  <p class="muted">Fourchettes indicatives, fourniture et pose, TTC. Le prix réel dépend de l'état du logement, de l'accès et des matériaux : demandez plusieurs devis.</p>
+  <div class="grid grid-2" style="margin-top:16px">
+    <% CATEGORIES.forEach(c => { %>
+      <div class="card">
+        <div class="row"><div class="lead-ico"><%= c.icon %></div><h2 style="margin:0;font-size:1.15rem"><%= c.label %></h2></div>
+        <table style="margin-top:10px"><% (estimates[c.slug] || []).forEach(r => { %><tr><td><%= r[0] %></td><td style="white-space:nowrap"><b><%= r[1] %></b></td></tr><% }) %></table>
+        <a class="btn btn-ghost btn-sm" style="margin-top:12px" href="/projet/nouveau?categorie=<%= c.slug %>">Recevoir des devis</a>
+      </div>
+    <% }) %>
+  </div>
+</div>
+<%- include('partials/foot') %>

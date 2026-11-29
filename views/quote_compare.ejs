@@ -1,0 +1,24 @@
+<%- include('partials/head') %>
+<div class="container page">
+  <a href="/client/projet/<%= p.id %>" class="small">‹ Retour au projet</a>
+  <h1 style="margin-top:8px">Comparer les devis</h1>
+  <p class="muted"><%= p.title %> · <%= quotes.length %> devis</p>
+  <% const open = quotes.filter(q => q.status === 'envoye'); const min = Math.min(...quotes.map(q => q.total_ttc)); const maxR = Math.max(0, ...quotes.map(q => q.rating || 0)); %>
+  <div class="card compare">
+    <table>
+      <tr><th></th><% quotes.forEach(q => { %><th style="text-transform:none;font-size:.95rem;color:var(--ink)"><a href="/artisans/<%= q.aid %>"><%= q.company %></a></th><% }) %></tr>
+      <tr><td>Total TTC</td><% quotes.forEach(q => { %><td class="<%= q.total_ttc === min ? 'best' : '' %>"><%= eur(q.total_ttc) %><%= q.total_ttc === min ? ' 👍' : '' %></td><% }) %></tr>
+      <tr><td>Total HT</td><% quotes.forEach(q => { %><td><%= eur(q.total_ht) %></td><% }) %></tr>
+      <tr><td>Note clients</td><% quotes.forEach(q => { %><td class="<%= q.rating && q.rating === maxR ? 'best' : '' %>"><%= q.rating ? `★ ${q.rating} (${q.nb})` : '—' %></td><% }) %></tr>
+      <tr><td>Garanties</td><% quotes.forEach(q => { %><td><%= q.insurance_status==='validee' ? '🛡️ Décennale' : '—' %><%= q.rge_status==='validee' ? ' · 🌱 RGE' : '' %></td><% }) %></tr>
+      <tr><td>Durée</td><% quotes.forEach(q => { %><td><%= q.duration || '—' %></td><% }) %></tr>
+      <tr><td>Début</td><% quotes.forEach(q => { %><td><%= q.start_date ? fmtDate(q.start_date) : '—' %></td><% }) %></tr>
+      <tr><td>Acompte</td><% quotes.forEach(q => { %><td><%= q.deposit_pct %> %</td><% }) %></tr>
+      <tr><td>Postes</td><% quotes.forEach(q => { %><td class="small"><% q.lines.forEach(l => { %><div>• <%= l.label %> : <%= eur(l.qty * l.price) %></div><% }) %></td><% }) %></tr>
+      <tr><td></td><% quotes.forEach(q => { %><td><% if (q.status === 'envoye') { %><a class="btn btn-accent btn-sm" href="/devis/<%= q.id %>#signer">Choisir</a><% } else { %><span class="badge"><%= { accepte: '✓ Signé', refuse: 'Refusé', non_retenu: 'Non retenu' }[q.status] %></span><% } %></td><% }) %></tr>
+    </table>
+  </div>
+  <p class="small muted" style="margin-top:12px">Conseil : le moins cher n'est pas toujours le meilleur choix. Vérifiez que les devis couvrent les mêmes postes et que l'artisan est assuré. <% if (['isolation','chauffage','menuiserie','renovation'].includes(p.category)) { %>Pour les aides, l'artisan doit être RGE : <a href="/aides-renovation">en savoir plus</a>.<% } %></p>
+  <% void open; %>
+</div>
+<%- include('partials/foot') %>

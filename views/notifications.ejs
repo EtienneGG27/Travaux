@@ -1,0 +1,10 @@
+<%- include('partials/head') %>
+<div class="container narrow page">
+  <h1>Notifications</h1>
+  <button class="btn btn-ghost btn-sm" id="askNotif" hidden style="margin-bottom:12px">🔔 Activer les notifications sur cet appareil</button>
+  <% if (!items.length) { %><div class="card empty"><div class="ico">🔔</div><p class="muted">Rien de nouveau pour l'instant.</p></div><% } %>
+  <div class="card" style="padding-top:4px;padding-bottom:4px">
+    <% items.forEach(n => { %><a class="notif <%= n.read ? '' : 'unread' %>" href="<%= n.link || '#' %>"><div style="flex:1"><%= n.text %><div class="small muted" style="font-weight:400"><%= ago(n.created_at) %></div></div></a><% }) %>
+  </div>
+</div>
+<%- include('partials/foot') %>

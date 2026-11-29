@@ -1,0 +1,18 @@
+<%- include('partials/head') %>
+<div class="container narrow page" style="padding-bottom:16px">
+  <a href="/messages" class="small">‹ Messages</a>
+  <div class="row" style="margin-top:8px">
+    <div style="flex:1"><h1 style="font-size:1.3rem;margin:0"><%= user.id === t.artisan_id ? `${t.c_first} ${t.c_last}` : t.company %></h1><div class="small muted"><%= t.title %></div></div>
+    <% if (user.id === t.artisan_id) { %><a class="btn btn-ghost btn-sm" href="/devis/nouveau/<%= t.id %>">📄 Devis</a><% } else { %><a class="btn btn-ghost btn-sm" href="/artisans/<%= t.artisan_id %>">Profil</a><% } %>
+  </div>
+  <div class="chat">
+    <% if (!msgs.length) { %><p class="muted center small">Écrivez votre premier message. Vos échanges restent sur Batimatch : pas besoin de partager votre e-mail.</p><% } %>
+    <% msgs.forEach(m => { %><div class="bubble <%= m.sender_id === user.id ? 'me' : 'them' %>"><%= m.body %><time><%= ago(m.created_at) %><%= m.sender_id === user.id && m.read ? ' · lu' : '' %></time></div><% }) %>
+    <span id="bas"></span>
+  </div>
+  <form method="post" class="composer"><input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label class="visually-hidden" for="body">Message</label><textarea id="body" name="body" required maxlength="2000" placeholder="Votre message…"></textarea>
+    <button class="btn btn-primary" aria-label="Envoyer">➤</button>
+  </form>
+</div>
+<%- include('partials/foot') %>

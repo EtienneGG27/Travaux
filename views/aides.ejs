@@ -1,0 +1,39 @@
+<%- include('partials/head') %>
+<div class="container narrow page">
+  <h1>Les aides pour financer vos travaux</h1>
+  <p class="muted">Pour la rénovation énergétique (isolation, chauffage, fenêtres…), plusieurs aides se cumulent. Elles exigent presque toujours un artisan <b>RGE</b> : sur Batimatch, cherchez le badge <span class="badge badge-ok">RGE</span>.</p>
+  <div class="alert alert-info">Les règles et montants changent régulièrement. Vérifiez toujours votre éligibilité sur <a href="https://france-renov.gouv.fr" target="_blank" rel="noopener">france-renov.gouv.fr</a> (service public gratuit) avant de signer un devis.</div>
+
+  <div class="card"><h2>🏛️ MaPrimeRénov'</h2>
+    <p>Aide de l'État versée par l'Anah pour la rénovation énergétique d'une résidence principale construite depuis plus de 15 ans. Le montant dépend de vos revenus et des travaux.</p>
+    <ul class="muted"><li><b>Par geste</b> : une aide pour un équipement ou un poste de travaux (ex. pompe à chaleur).</li><li><b>Rénovation d'ampleur</b> : plusieurs travaux combinés avec un gain énergétique important, avec l'appui d'un accompagnateur Mon Accompagnateur Rénov'.</li></ul>
+    <p class="small muted">⚠️ La demande se fait <b>avant</b> de signer le devis.</p>
+  </div>
+  <div class="card"><h2>⚡ Primes énergie (CEE)</h2><p>Versées par les fournisseurs d'énergie, cumulables avec MaPrimeRénov'. Comparez les offres et faites la demande <b>avant</b> la signature du devis.</p></div>
+  <div class="card"><h2>🏦 Éco-prêt à taux zéro</h2><p>Un prêt sans intérêts, accordé par les banques partenaires, pour financer le reste à charge des travaux de rénovation énergétique (jusqu'à 50 000 € pour une rénovation d'ampleur).</p></div>
+  <div class="card"><h2>🧾 TVA réduite</h2>
+    <dl class="facts"><dt>5,5 %</dt><dd>travaux d'amélioration de la performance énergétique (logement de plus de 2 ans)</dd><dt>10 %</dt><dd>autres travaux de rénovation et d'entretien (logement de plus de 2 ans)</dd><dt>20 %</dt><dd>construction neuve, agrandissement</dd></dl>
+    <p class="small muted" style="margin-top:10px">L'artisan applique directement le taux sur son devis : vous signez simplement une attestation.</p>
+  </div>
+  <div class="card"><h2>📍 Aides locales</h2><p>Régions, départements et communes proposent souvent des aides complémentaires. Votre conseiller France Rénov' local vous les indique gratuitement.</p></div>
+
+  <div class="card" style="margin-top:20px">
+    <h2>Vos travaux sont-ils concernés ?</h2>
+    <div class="chips" id="aidCheck">
+      <% [['isolation','Isolation'],['chauffage','Chauffage / pompe à chaleur'],['menuiserie','Fenêtres'],['renovation','Rénovation complète'],['peinture','Peinture'],['plomberie','Plomberie']].forEach(([s, l]) => { %>
+        <label class="choice"><input type="radio" name="aid" value="<%= s %>"><span><%= l %></span></label>
+      <% }) %>
+    </div>
+    <p id="aidAnswer" class="muted" style="margin-top:12px">Choisissez un type de travaux.</p>
+  </div>
+  <div class="center" style="margin-top:24px"><a class="btn btn-accent btn-lg" href="/projet/nouveau">Trouver un artisan RGE</a></div>
+</div>
+<script>
+document.querySelectorAll('[name=aid]').forEach(r => r.addEventListener('change', () => {
+  const yes = ['isolation','chauffage','menuiserie','renovation'].includes(r.value);
+  document.getElementById('aidAnswer').innerHTML = yes
+    ? '✅ <b>Oui, probablement</b> : MaPrimeRénov’, primes CEE, éco-PTZ et TVA à 5,5 % peuvent s’appliquer si l’artisan est RGE. Faites vos demandes avant de signer.'
+    : 'ℹ️ Pas d’aide énergétique pour ce type de travaux, mais la <b>TVA à 10 %</b> s’applique si le logement a plus de 2 ans.';
+}));
+</script>
+<%- include('partials/foot') %>

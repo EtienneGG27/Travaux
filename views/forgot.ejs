@@ -1,0 +1,16 @@
+<%- include('partials/head') %>
+<div class="container page" style="max-width:440px">
+  <h1>Mot de passe oublié</h1>
+  <% if (sent) { %>
+    <div class="alert alert-success">Si un compte existe avec cette adresse, vous allez recevoir un e-mail avec un lien valable 1 heure.</div>
+    <% if (demoLink) { %><div class="test-banner">Mode démo (aucun e-mail réel) : <a href="<%= demoLink %>">ouvrir le lien de réinitialisation</a></div><% } %>
+  <% } else { %>
+  <form method="post" class="card">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="field"><label for="email">Votre e-mail</label><input type="email" id="email" name="email" autocomplete="email" required></div>
+    <button class="btn btn-primary btn-lg btn-block">Recevoir un lien</button>
+  </form>
+  <% } %>
+  <p class="center"><a href="/connexion">‹ Retour à la connexion</a></p>
+</div>
+<%- include('partials/foot') %>

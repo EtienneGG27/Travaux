@@ -4,15 +4,28 @@
   <div class="detail-grid" style="margin-top:8px">
     <div>
       <div class="card">
-        <div class="row"><span class="badge badge-brand"><%= cat(p.category).icon %> <%= cat(p.category).label %></span><% if (p.status==='closed') { %><span class="badge">Clôturé</span><% } else { %><span class="badge badge-ok">En ligne</span><% } %></div>
+        <div class="row"><span class="badge badge-brand"><%= cat(p.category).icon %> <%= cat(p.category).label %></span>
+          <% if (!p.published) { %><span class="badge badge-warn">Téléphone à vérifier</span><% } else if (p.moderation === 'en_attente') { %><span class="badge badge-warn">En vérification</span><% } else if (p.moderation === 'rejete') { %><span class="badge badge-urgent">Refusé</span><% } else if (p.status==='closed') { %><span class="badge">Clôturé</span><% } else { %><span class="badge badge-ok">En ligne</span><% } %>
+          <% if (p.exclusive) { %><span class="badge badge-accent">⭐ Exclusif</span><% } %></div>
         <h1 style="margin-top:10px;font-size:1.5rem"><%= p.title %></h1>
         <p style="white-space:pre-line"><%= p.description %></p>
-        <dl class="facts"><dt>Lieu</dt><dd><%= p.postal_code %> <%= p.city %></dd><dt>Budget</dt><dd><%= lbl(BUDGETS, p.budget) %></dd><dt>Délai</dt><dd><%= lbl(DELAIS, p.delai) %></dd><% if (p.property) { %><dt>Bien</dt><dd><%= p.property %></dd><% } %><dt>Publié</dt><dd><%= ago(p.created_at) %></dd></dl>
+        <% if (photos.length) { %><div class="photos"><% photos.forEach(f => { %><a href="/uploads/photos/<%= f %>" target="_blank"><img src="/uploads/photos/<%= f %>" alt="Photo du chantier" loading="lazy"></a><% }) %></div><% } %>
+        <dl class="facts"><dt>Lieu</dt><dd><%= p.postal_code %> <%= p.city %></dd><dt>Budget</dt><dd><%= lbl(BUDGETS, p.budget) %></dd><dt>Délai</dt><dd><%= lbl(DELAIS, p.delai) %></dd><% if (p.property) { %><dt>Bien</dt><dd><%= p.property %></dd><% } %><dt>Publié</dt><dd><%= ago(p.created_at) %> · vu <%= p.views %> fois</dd></dl>
       </div>
 
-      <h2 style="margin-top:24px">Artisans intéressés (<%= artisans.length %>/<%= MAX_UNLOCKS %>)</h2>
+      <% if (quotes.length) { %>
+        <div class="row" style="margin-top:24px"><h2 style="margin:0">Devis reçus (<%= quotes.length %>)</h2><span class="spacer"></span><% if (quotes.length > 1) { %><a class="btn btn-primary btn-sm" href="/client/projet/<%= p.id %>/comparer">⚖️ Comparer</a><% } %></div>
+        <% quotes.forEach(q => { %>
+          <a class="card lead-card" href="/devis/<%= q.id %>" style="margin-top:12px;display:flex;gap:12px;align-items:center">
+            <div class="lead-ico">📄</div><div style="flex:1"><b><%= q.company %></b><div class="small muted"><%= q.number %> · <%= ago(q.created_at) %><% if (q.duration) { %> · <%= q.duration %><% } %></div></div>
+            <div style="text-align:right"><b><%= eur(q.total_ttc) %></b><div class="small"><% if (q.status==='accepte') { %><span class="badge badge-ok">Signé</span><% } else if (q.status==='envoye') { %><span class="badge badge-accent">À étudier</span><% } else { %><span class="badge"><%= q.status==='refuse'?'Refusé':'Non retenu' %></span><% } %></div></div>
+          </a>
+        <% }) %>
+      <% } %>
+
+      <h2 style="margin-top:24px">Artisans intéressés (<%= artisans.length %>/<%= p.exclusive ? 1 : MAX_UNLOCKS %>)</h2>
       <% if (!artisans.length) { %>
-        <div class="card empty"><div class="ico">⏳</div><p class="muted">Votre projet vient d'être diffusé. Les artisans vous appellent en général sous 24 h.</p></div>
+        <div class="card empty"><div class="ico">⏳</div><p class="muted"><%= p.published && p.moderation === 'ok' ? "Votre projet vient d'être diffusé. Les artisans vous appellent en général sous 24 h." : 'Votre projet sera diffusé dès sa validation.' %></p></div>
       <% } %>
       <% artisans.forEach(a => { %>
         <div class="card">
@@ -21,6 +34,10 @@
             <div style="flex:1;min-width:0"><h3 style="margin:0"><a href="/artisans/<%= a.id %>"><%= a.company %></a></h3>
               <div class="small muted"><%= a.first_name %> <%= a.last_name %> · <% if (a.rating) { %><span class="stars">★</span> <%= a.rating %> (<%= a.nb_reviews %> avis)<% } else { %>Nouveau sur Batimatch<% } %></div>
             </div>
+          </div>
+          <div class="badges" style="margin-top:10px"><%- include('partials/badges', { a }) %></div>
+          <div class="row" style="margin-top:12px">
+            <a class="btn btn-primary btn-sm" href="/messages/<%= a.unlock_id %>">💬 Message<% if (a.unread) { %> (<%= a.unread %>)<% } %></a>
             <a class="btn btn-ghost btn-sm" href="tel:<%= (a.phone||'').replace(/\s/g,'') %>">📞 Appeler</a>
           </div>
           <p class="small muted" style="margin:10px 0 0">A pris votre projet <%= ago(a.unlocked_at) %> · SIRET <%= a.siret %></p>
@@ -38,14 +55,17 @@
     </div>
     <aside class="card">
       <h3>Gérer le projet</h3>
-      <% if (p.status === 'open') { %>
+      <% if (!p.published) { %>
+        <a class="btn btn-accent btn-block" href="/verification-telephone">Vérifier mon téléphone</a>
+      <% } else if (p.status === 'open') { %>
         <p class="small muted">Vous avez trouvé votre artisan ? Clôturez le projet pour ne plus être contacté.</p>
         <form method="post" action="/client/projet/<%= p.id %>/statut"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="closed"><button class="btn btn-ghost btn-block">✓ J'ai trouvé, clôturer</button></form>
-      <% } else { %>
+      <% } else if (p.moderation !== 'rejete') { %>
         <p class="small muted">Ce projet n'est plus visible par les artisans.</p>
         <form method="post" action="/client/projet/<%= p.id %>/statut"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="open"><button class="btn btn-ghost btn-block">Remettre en ligne</button></form>
       <% } %>
       <p class="small muted" style="margin-top:14px">🔒 Vos coordonnées ne sont visibles que par les artisans listés ici.</p>
+      <% if (['isolation','chauffage','menuiserie','renovation'].includes(p.category)) { %><p class="small" style="margin-top:10px">💡 Ce type de travaux peut ouvrir droit à des aides. <a href="/aides-renovation">En savoir plus</a></p><% } %>
     </aside>
   </div>
 </div>

@@ -1,0 +1,11 @@
+<%- include('../partials/head') %>
+<div class="container page">
+  <h1>Particuliers</h1>
+  <div class="card table-wrap"><table>
+    <tr><th>Nom</th><th>Contact</th><th>Projets</th><th>Signaux</th><th></th></tr>
+    <% clients.forEach(c => { %><tr style="<%= c.suspended ? 'opacity:.5' : '' %>"><td><%= c.first_name %> <%= c.last_name %><div class="small muted">inscrit <%= ago(c.created_at) %></div></td><td class="small"><%= c.email %><br><%= c.phone %> <%= c.phone_verified ? '✓' : '(non vérifié)' %></td><td><%= c.projects %></td>
+      <td class="small"><%= c.shared ? `⚠️ téléphone partagé avec ${c.shared} autre(s) compte(s)` : '—' %></td>
+      <td><form method="post" action="/admin/utilisateur/<%= c.id %>/suspendre"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn-link small"><%= c.suspended ? 'Réactiver' : 'Suspendre' %></button></form></td></tr><% }) %>
+  </table></div>
+</div>
+<%- include('../partials/foot') %>

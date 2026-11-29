@@ -2,9 +2,17 @@
 <div class="container page" style="max-width:480px">
   <a href="/artisan/credits" class="small">‹ Retour</a>
   <h1 style="margin-top:8px">Paiement sécurisé</h1>
-  <div class="test-banner">🧪 Mode test : aucun paiement réel. Carte acceptée : 4242 4242 4242 4242. Carte refusée : 4000 0000 0000 0002.</div>
-  <div class="card" style="margin-bottom:12px"><div class="row"><div><b>Pack <%= pack.label %></b><div class="small muted"><%= pack.credits %> crédits</div></div><span class="spacer"></span><b style="font-size:1.3rem"><%= pack.price %> € HT</b></div></div>
+  <% const ttc = product.price * (1 + vat); %>
+  <div class="card" style="margin-bottom:12px">
+    <div class="row"><div><b><%= product.label %></b><div class="small muted"><%= product.credits %> crédits<%= product.kind === 'plan' ? ' par mois, sans engagement' : '' %></div></div><span class="spacer"></span></div>
+    <table style="margin-top:10px"><tr><td>Total HT</td><td style="text-align:right"><%= eur(product.price) %></td></tr><tr><td>TVA <%= vat*100 %> %</td><td style="text-align:right"><%= eur(product.price * vat) %></td></tr><tr><td><b>Total TTC</b></td><td style="text-align:right"><b><%= eur(ttc) %></b></td></tr></table>
+  </div>
   <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
+  <% if (PAYMENT_MODE === 'stripe') { %>
+    <form method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-accent btn-lg btn-block">Payer <%= eur(ttc) %> avec Stripe</button></form>
+    <p class="small muted center">Vous allez être redirigé vers la page de paiement sécurisée Stripe.</p>
+  <% } else { %>
+  <div class="test-banner">🧪 Mode test : aucun paiement réel. Carte acceptée : 4242 4242 4242 4242. Carte refusée : 4000 0000 0000 0002.</div>
   <form method="post" class="card">
     <input type="hidden" name="_csrf" value="<%= csrf %>">
     <div class="field"><label for="card">Numéro de carte</label><input type="text" id="card" name="card" inputmode="numeric" autocomplete="cc-number" value="4242 4242 4242 4242" required></div>
@@ -12,8 +20,9 @@
       <div class="field"><label for="exp">Expiration</label><input type="text" id="exp" name="exp" autocomplete="cc-exp" value="12/30" required></div>
       <div class="field"><label for="cvc">CVC</label><input type="text" id="cvc" name="cvc" inputmode="numeric" autocomplete="cc-csc" value="123" required></div>
     </div>
-    <button class="btn btn-accent btn-lg btn-block">Payer <%= pack.price %> € (test)</button>
-    <p class="small muted center" style="margin:10px 0 0">En production : paiement via Stripe, facture envoyée par e-mail.</p>
+    <button class="btn btn-accent btn-lg btn-block">Payer <%= eur(ttc) %> (test)</button>
+    <p class="small muted center" style="margin:10px 0 0">Facture disponible immédiatement dans votre historique.</p>
   </form>
+  <% } %>
 </div>
 <%- include('partials/foot') %>

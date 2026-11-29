@@ -1,0 +1,14 @@
+<%- include('../partials/head') %>
+<div class="container page">
+  <h1>Artisans</h1>
+  <div class="card table-wrap"><table>
+    <tr><th>Entreprise</th><th>Vérifications</th><th>Métiers / zone</th><th>Crédits</th><th>Contacts</th><th>Achats</th><th>Actions</th></tr>
+    <% artisans.forEach(a => { %><tr style="<%= a.suspended ? 'opacity:.5' : '' %>"><td><a href="/artisans/<%= a.id %>"><%= a.company %></a><div class="small muted"><%= a.email %><br><%= a.siret %></div><% if (a.plan === PLAN.slug) { %><span class="badge badge-accent">Abonné</span><% } %></td>
+      <td class="small">SIRET : <%= a.siret_status %><br>Décennale : <%= a.insurance_status %><br>RGE : <%= a.rge_status %><br>Tél. : <%= a.phone_verified ? 'vérifié' : 'non' %></td>
+      <td class="small"><%= (a.trades||'').split(',').map(t=>cat(t).label).join(', ') %><div class="muted"><%= a.base_city ? `${a.base_city} · ${a.radius_km} km · ` : '' %><%= a.departments %></div></td>
+      <td><%= a.credits %></td><td><%= a.unlocks %><% if (a.reports) { %><div class="small muted"><%= a.reports %> signalé(s)</div><% } %></td><td><%= eur(a.spent) %></td>
+      <td><form method="post" action="/admin/artisan/<%= a.id %>/credits" class="row" style="flex-wrap:nowrap;gap:6px"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="number" name="credits" value="5" style="width:70px;min-height:36px;padding:4px 8px" aria-label="Crédits"><button class="btn btn-ghost btn-sm">Créditer</button></form>
+        <form method="post" action="/admin/utilisateur/<%= a.id %>/suspendre" style="margin-top:6px"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn-link small"><%= a.suspended ? 'Réactiver' : 'Suspendre' %></button></form></td></tr><% }) %>
+  </table></div>
+</div>
+<%- include('../partials/foot') %>

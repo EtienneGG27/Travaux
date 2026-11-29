@@ -1,0 +1,18 @@
+<%- include('partials/head') %>
+<div class="container page">
+  <a class="small" href="/annuaire">‹ Annuaire</a>
+  <h1 style="margin-top:8px"><%= c.icon %> <%= c.label %> : artisans du <%= dep %></h1>
+  <p class="muted"><%= artisans.length %> entreprise(s) inscrite(s) · <%= projects %> projet(s) déposé(s) dans ce département.</p>
+  <div class="grid grid-2">
+    <% artisans.forEach(a => { %>
+      <a class="card lead-card" href="/artisans/<%= a.id %>">
+        <div class="row"><div class="lead-ico">🧰</div><div style="flex:1"><h3 style="margin:0"><%= a.company %></h3><div class="small muted"><% if (a.rating) { %><span class="stars">★</span> <%= a.rating %> (<%= a.nb_reviews %> avis)<% } else { %>Pas encore d'avis<% } %> · <%= a.base_city || '' %></div></div></div>
+        <div class="badges" style="margin-top:10px"><%- include('partials/badges', { a }) %></div>
+      </a>
+    <% }) %>
+  </div>
+  <% if (estimates.length) { %><div class="card" style="margin-top:20px"><h2>Prix indicatifs</h2><table><% estimates.forEach(r => { %><tr><td><%= r[0] %></td><td><b><%= r[1] %></b></td></tr><% }) %></table></div><% } %>
+  <div class="center" style="margin-top:24px"><a class="btn btn-accent btn-lg" href="/projet/nouveau?categorie=<%= c.slug %>">Recevoir jusqu'à <%= MAX_UNLOCKS %> devis gratuits</a></div>
+</div>
+<script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', name: title, itemListElement: artisans.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: BASE_URL + '/artisans/' + a.id, name: a.company })) }).replace(/</g, '\\u003c') %></script>
+<%- include('partials/foot') %>

@@ -1,0 +1,17 @@
+<%- include('partials/head') %>
+<div class="container narrow page">
+  <h1>Parrainez vos confrères</h1>
+  <p class="muted">Ils reçoivent <b><%= REFERRAL.referee %> crédits</b> en plus à l'inscription. Vous recevez <b><%= REFERRAL.referrer %> crédits</b> dès leur premier achat.</p>
+  <div class="card center"><div class="muted small">Votre code</div><div style="font-size:2rem;font-weight:800;letter-spacing:.1em"><%= user.referral_code %></div>
+    <% const link = `${BASE_URL}/inscription/artisan?parrain=${user.referral_code}`; %>
+    <input type="text" readonly value="<%= link %>" onclick="this.select()" style="margin-top:12px;text-align:center">
+    <div class="row" style="justify-content:center;margin-top:12px">
+      <button class="btn btn-primary" type="button" onclick="navigator.share ? navigator.share({ title: 'Batimatch', text: 'Inscris-toi sur Batimatch avec mon code et reçois <%= REFERRAL.referee %> crédits offerts', url: '<%= link %>' }) : navigator.clipboard.writeText('<%= link %>').then(() => this.textContent = 'Lien copié ✓')">Partager le lien</button>
+      <a class="btn btn-ghost" href="https://wa.me/?text=<%= encodeURIComponent('Inscris-toi sur Batimatch, tu reçois ' + REFERRAL.referee + ' crédits offerts : ' + link) %>" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+  </div>
+  <h2 style="margin-top:24px">Mes filleuls (<%= filleuls.length %>)</h2>
+  <% if (!filleuls.length) { %><p class="muted">Aucun filleul pour l'instant.</p><% } %>
+  <% filleuls.forEach(f => { %><div class="card row"><b style="flex:1"><%= f.company %></b><span class="small muted">inscrit <%= ago(f.created_at) %></span><%= f.referral_rewarded ? '✓ +' + REFERRAL.referrer + ' crédits' : '⏳ en attente du 1er achat' %></div><% }) %>
+</div>
+<%- include('partials/foot') %>

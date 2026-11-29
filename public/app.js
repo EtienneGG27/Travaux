@@ -1,3 +1,22 @@
+function beacon(name, props) {
+  try { navigator.sendBeacon('/e', new Blob([JSON.stringify({ name, ...props })], { type: 'application/json' })); } catch (e) {}
+}
+function bindCityLookup(cp, city, dl, lat, lng, after) {
+  if (!cp) return;
+  cp.addEventListener('input', async () => {
+    cp.value = cp.value.replace(/\D/g, '').slice(0, 5);
+    if (cp.value.length !== 5) return;
+    try {
+      const r = await fetch(`https://geo.api.gouv.fr/communes?codePostal=${cp.value}&fields=nom,centre`);
+      const list = await r.json();
+      if (dl) dl.innerHTML = list.map(c => `<option value="${c.nom}">`).join('');
+      const pick = () => { const c = list.find(x => x.nom === city.value) || list[0]; if (c && c.centre && lat) { lat.value = c.centre.coordinates[1]; lng.value = c.centre.coordinates[0]; } };
+      if (list.length === 1 || (list.length && !city.value)) city.value = list[0].nom;
+      pick(); city.addEventListener('change', pick);
+      after && after();
+    } catch (e) { /* hors ligne : saisie manuelle, la zone se fera par département */ }
+  });
+}
 // Assistant de dépôt de projet : une question par écran, validation immédiate, brouillon conservé.
 (function () {
   const form = document.getElementById('wizard');
@@ -61,6 +80,8 @@
     next.hidden = cur === steps.length - 1;
     submit.hidden = cur !== steps.length - 1;
     label.textContent = `Étape ${cur + 1} sur ${steps.length}`;
+    beacon('wizard_etape', { step: cur + 1 });
+    showEstimate();
     recap();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -89,19 +110,40 @@
     ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + b.dataset.t; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); count(); saveDraft();
   }));
 
-  // Ville à partir du code postal (API publique geo.api.gouv.fr ; saisie manuelle si indisponible)
-  const cp = document.getElementById('postal_code'), city = document.getElementById('city'), dl = document.getElementById('cities');
-  cp.addEventListener('input', async () => {
-    cp.value = cp.value.replace(/\D/g, '').slice(0, 5);
-    if (cp.value.length !== 5) return;
-    try {
-      const r = await fetch(`https://geo.api.gouv.fr/communes?codePostal=${cp.value}&fields=nom`);
-      const list = await r.json();
-      dl.innerHTML = list.map(c => `<option value="${c.nom}">`).join('');
-      if (list.length === 1 || (list.length && !city.value)) city.value = list[0].nom;
-      saveDraft();
-    } catch (e) { /* hors ligne : saisie manuelle */ }
+  // Ville et coordonnées à partir du code postal (API publique geo.api.gouv.fr ; saisie manuelle si indisponible)
+  bindCityLookup(document.getElementById('postal_code'), document.getElementById('city'), document.getElementById('cities'), document.getElementById('lat'), document.getElementById('lng'), saveDraft);
+
+  // Estimation de prix selon la catégorie choisie
+  const EST = JSON.parse(document.getElementById('estimatesData').textContent);
+  function showEstimate() {
+    const c = form.querySelector('[name=category]:checked'); const box = document.getElementById('estimate');
+    const rows = c && EST[c.value];
+    if (!rows || !rows.length) { box.hidden = true; return; }
+    document.getElementById('estimateRows').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('');
+    box.hidden = false;
+  }
+
+  // Photos : aperçu et suppression avant envoi
+  const input = document.getElementById('photos'), previews = document.getElementById('previews'), drop = document.getElementById('drop');
+  let files = [];
+  function syncFiles() {
+    const dt = new DataTransfer(); files.slice(0, 5).forEach(f => dt.items.add(f)); input.files = dt.files;
+    previews.innerHTML = '';
+    files.slice(0, 5).forEach((f, i) => {
+      const d = document.createElement('div'); d.className = 'ph';
+      const img = document.createElement('img'); img.src = URL.createObjectURL(f); img.alt = '';
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = '✕'; b.setAttribute('aria-label', 'Retirer la photo');
+      b.onclick = () => { files.splice(i, 1); syncFiles(); };
+      d.append(img, b); previews.append(d);
+    });
+  }
+  input.addEventListener('change', () => {
+    const add = [...input.files].filter(f => /^image\/(jpeg|png|webp)$/.test(f.type) && f.size <= 5 * 1024 * 1024);
+    files = files.concat(add).slice(0, 5); syncFiles();
   });
+  ['dragover', 'dragenter'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(e => drop.addEventListener(e, () => drop.classList.remove('over')));
+  drop.addEventListener('drop', ev => { ev.preventDefault(); files = files.concat([...ev.dataTransfer.files].filter(f => f.type.startsWith('image/'))).slice(0, 5); syncFiles(); });
 
   // Si le serveur a signalé des erreurs, ouvrir la première étape invalide
   let start = 0;
@@ -115,3 +157,82 @@ document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click'
   const f = b.closest('form') || document.querySelector('form#login');
   f.elements.email.value = b.dataset.demo; f.elements.password.value = 'demo1234'; f.submit();
 }));
+
+// Adresse de base de l'artisan (inscription et profil) + rayon
+bindCityLookup(document.getElementById('base_postal_code'), document.getElementById('base_city'), null, document.getElementById('base_lat'), document.getElementById('base_lng'));
+document.querySelectorAll('input[type=range][data-out]').forEach(r => { const o = document.getElementById(r.dataset.out); const f = () => o.textContent = r.value + ' km'; r.addEventListener('input', f); f(); });
+
+// Lignes de devis : ajout, suppression, totaux en direct
+(function () {
+  const f = document.getElementById('quoteForm'); if (!f) return;
+  const body = document.getElementById('lines'), tpl = document.getElementById('lineTpl');
+  const eur = n => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  function total() {
+    let ht = 0;
+    body.querySelectorAll('.qline').forEach(l => {
+      const q = parseFloat((l.querySelector('[name=qty]').value || '0').replace(',', '.')) || 0;
+      const p = parseFloat((l.querySelector('[name=price]').value || '0').replace(',', '.')) || 0;
+      l.querySelector('.lt').textContent = eur(q * p); ht += q * p;
+    });
+    const vat = parseFloat(f.elements.vat_rate.value) / 100;
+    document.getElementById('tHt').textContent = eur(ht);
+    document.getElementById('tVat').textContent = eur(ht * vat);
+    document.getElementById('tTtc').textContent = eur(ht * (1 + vat));
+  }
+  function add() { body.append(tpl.content.cloneNode(true)); total(); }
+  document.getElementById('addLine').onclick = add;
+  body.addEventListener('click', e => { if (e.target.matches('.rm')) { e.target.closest('.qline').remove(); total(); } });
+  f.addEventListener('input', total); f.addEventListener('change', total);
+  if (!body.children.length) add(); else total();
+})();
+
+// Signature manuscrite sur écran tactile ou à la souris
+(function () {
+  const c = document.getElementById('sigpad'); if (!c) return;
+  const ctx = c.getContext('2d'); let drawing = false, drawn = false;
+  function size() { const r = c.getBoundingClientRect(); c.width = r.width * 2; c.height = r.height * 2; ctx.scale(2, 2); ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.strokeStyle = '#14202b'; }
+  size();
+  const pos = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.addEventListener('pointerdown', e => { drawing = true; c.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.moveTo(...pos(e)); });
+  c.addEventListener('pointermove', e => { if (!drawing) return; ctx.lineTo(...pos(e)); ctx.stroke(); drawn = true; });
+  ['pointerup', 'pointercancel'].forEach(t => c.addEventListener(t, () => { drawing = false; if (drawn) document.getElementById('signature').value = c.toDataURL('image/png'); }));
+  document.getElementById('sigClear').onclick = () => { ctx.clearRect(0, 0, c.width, c.height); drawn = false; document.getElementById('signature').value = ''; };
+})();
+
+// Messagerie : défiler en bas
+(function () { const c = document.getElementById('bas'); if (c) c.scrollIntoView(); })();
+
+// Nouvelles notifications (toutes les 45 s) avec notification du navigateur si autorisée
+(function () {
+  const badge = document.querySelector('[data-unread]') || null;
+  if (!document.querySelector('.bell')) return;
+  let last = badge ? +badge.textContent : 0;
+  setInterval(async () => {
+    if (document.hidden) return;
+    try {
+      const r = await (await fetch('/api/notifications/count')).json();
+      document.querySelectorAll('.bell').forEach(b => {
+        let d = b.querySelector('.dot-count');
+        if (r.n && !d) { d = document.createElement('span'); d.className = 'dot-count'; b.append(d); }
+        if (d) { d.textContent = r.n; d.hidden = !r.n; }
+      });
+      if (r.n > last && r.last && 'Notification' in window && Notification.permission === 'granted') new Notification('Batimatch', { body: r.last.text, icon: '/icon-192.png' });
+      last = r.n;
+    } catch (e) {}
+  }, 45000);
+  const ask = document.getElementById('askNotif');
+  if (ask && 'Notification' in window && Notification.permission === 'default') { ask.hidden = false; ask.onclick = () => Notification.requestPermission().then(() => ask.remove()); }
+})();
+
+// Application installable (PWA)
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+(function () {
+  let deferred; const bar = document.getElementById('install');
+  let dismissed = false; try { dismissed = localStorage.getItem('bm-install') === 'non'; } catch (e) {}
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (!dismissed && document.body.classList.contains('has-tabbar')) bar.hidden = false; });
+  document.getElementById('installBtn').onclick = async () => { bar.hidden = true; if (deferred) { deferred.prompt(); const r = await deferred.userChoice; if (r.outcome === 'accepted') beacon('pwa_installee', {}); } };
+  document.getElementById('installClose').onclick = () => { bar.hidden = true; try { localStorage.setItem('bm-install', 'non'); } catch (e) {} };
+})();
+
+// Confirmation avant action payante ou irréversible
+document.querySelectorAll('form[data-confirm]').forEach(f => f.addEventListener('submit', e => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));

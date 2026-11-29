@@ -1,0 +1,13 @@
+<%- include('partials/head') %>
+<div class="container page" style="max-width:760px">
+  <div class="row no-print" style="margin-bottom:12px"><a href="/artisan/credits" class="small">‹ Mes crédits</a><span class="spacer"></span><button class="btn btn-primary btn-sm" onclick="print()">🖨️ Imprimer / PDF</button></div>
+  <div class="card doc">
+    <div class="row" style="align-items:flex-start"><div><div class="logo"><span class="logo-mark">B</span>Batimatch<span class="dot">.</span></div><p class="small muted" style="margin-top:8px">[Raison sociale de l'éditeur]<br>[Adresse]<br>SIREN [à compléter] · TVA [à compléter]</p></div><span class="spacer"></span>
+      <div style="text-align:right"><h1 style="font-size:1.4rem;margin:0">Facture</h1><div><b><%= inv.number %></b></div><div class="small muted">du <%= fmtDate(inv.created_at) %></div></div></div>
+    <div style="margin:20px 0"><b>Facturé à</b><br><%= a.company %><br><%= a.first_name %> <%= a.last_name %><br>SIRET <%= a.siret %><br><%= a.email %></div>
+    <table><tr><th>Désignation</th><th style="text-align:right">Montant HT</th></tr><tr><td><%= inv.label %></td><td style="text-align:right"><%= eur(inv.amount_ht) %></td></tr></table>
+    <table class="totals" style="margin-top:12px"><tr><td>Total HT</td><td style="text-align:right"><%= eur(inv.amount_ht) %></td></tr><tr><td>TVA 20 %</td><td style="text-align:right"><%= eur(inv.vat) %></td></tr><tr><td><b>Total TTC</b></td><td style="text-align:right"><b><%= eur(inv.amount_ttc) %></b></td></tr></table>
+    <p class="small muted" style="margin-top:20px">Payée le <%= fmtDate(inv.created_at) %> · référence de paiement <%= inv.payment_ref %><%= /^TEST|^ABO/.test(inv.payment_ref || '') ? ' (paiement de test, sans valeur comptable)' : '' %>. Pas d'escompte pour paiement anticipé. En cas de retard de paiement : pénalités au taux légal et indemnité forfaitaire de 40 €.</p>
+  </div>
+</div>
+<%- include('partials/foot') %>
