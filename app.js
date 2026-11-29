@@ -14,6 +14,9 @@ app.set('views', path.join(__dirname, 'views'));
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 
+// Contrôle de santé pour l'hébergeur (avant le mot de passe, sinon Render reçoit un 401)
+app.get('/healthz', (req, res) => res.type('text').send('ok'));
+
 // Protection par mot de passe pour un test en ligne (ex. DEMO_PASSWORD=batimatch2026)
 if (process.env.DEMO_PASSWORD) {
   app.use((req, res, next) => {
