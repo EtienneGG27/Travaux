@@ -1,7 +1,7 @@
 <%- include('partials/head') %>
 <div class="container page">
-  <div class="page-head"><h1>Mes crédits</h1><span class="spacer"></span><span class="credit-pill" style="font-size:1.1rem">🪙 <%= user.credits %> crédits</span></div>
-  <% if (PAYMENT_MODE === 'simule') { %><div class="test-banner">🧪 Mode test : les paiements sont simulés, aucune carte n'est débitée.</div><% } else { %><div class="test-banner">💳 Paiement par Stripe (mode test si la clé est une clé de test).</div><% } %>
+  <div class="page-head"><h1>Mes crédits</h1><span class="spacer"></span><span class="credit-pill" style="font-size:1.1rem"><%- ico('coins') %> <%= user.credits %> crédits</span></div>
+  <% if (PAYMENT_MODE === 'simule') { %><div class="test-banner"><%- ico('flask-conical') %> Mode test : les paiements sont simulés, aucune carte n'est débitée.</div><% } else { %><div class="test-banner"><%- ico('credit-card') %> Paiement par Stripe (mode test si la clé est une clé de test).</div><% } %>
 
   <div class="card" style="margin-bottom:16px">
     <% if (user.plan === PLAN.slug) { %>
@@ -27,8 +27,8 @@
   </div>
 
   <div class="grid grid-2" style="margin-top:16px">
-    <a class="card lead-card" href="/artisan/parrainage"><b>🎁 Parrainez un confrère</b><div class="small muted">+<%= REFERRAL.referrer %> crédits pour vous, +<%= REFERRAL.referee %> pour lui. Votre code : <b><%= user.referral_code %></b></div></a>
-    <div class="card"><b>⭐ Fidélité</b><div class="small muted"><%= LOYALTY.every - (user.loyalty_spent % LOYALTY.every) %> crédits à dépenser avant votre prochain bonus de <%= LOYALTY.bonus %> crédits.</div>
+    <a class="card lead-card" href="/artisan/parrainage"><b><%- ico('gift') %> Parrainez un confrère</b><div class="small muted">+<%= REFERRAL.referrer %> crédits pour vous, +<%= REFERRAL.referee %> pour lui. Votre code : <b><%= user.referral_code %></b></div></a>
+    <div class="card"><b><%- ico('star') %> Fidélité</b><div class="small muted"><%= LOYALTY.every - (user.loyalty_spent % LOYALTY.every) %> crédits à dépenser avant votre prochain bonus de <%= LOYALTY.bonus %> crédits.</div>
       <div style="height:8px;background:var(--line);border-radius:8px;margin-top:8px"><div style="height:8px;border-radius:8px;background:var(--accent);width:<%= (user.loyalty_spent % LOYALTY.every) / LOYALTY.every * 100 %>%"></div></div></div>
   </div>
 
@@ -37,7 +37,7 @@
     <table>
       <tr><th>Date</th><th>Opération</th><th>Crédits</th><th>Montant HT</th></tr>
       <% tx.forEach(t => { %>
-        <tr><td class="small"><%= ago(t.created_at) %></td><td><%= t.label %><% if (t.invoice_id) { %><div class="small"><a href="/artisan/factures/<%= t.invoice_id %>">🧾 Facture</a></div><% } else if (t.payment_ref) { %><div class="small muted">Réf. <%= t.payment_ref %></div><% } %></td>
+        <tr><td class="small"><%= ago(t.created_at) %></td><td><%= t.label %><% if (t.invoice_id) { %><div class="small"><a href="/artisan/factures/<%= t.invoice_id %>"><%- ico('receipt') %> Facture</a></div><% } else if (t.payment_ref) { %><div class="small muted">Réf. <%= t.payment_ref %></div><% } %></td>
           <td class="<%= t.credits > 0 ? 'pos' : 'neg' %>"><%= t.credits > 0 ? '+' : '' %><%= t.credits %></td><td><%= t.amount_eur ? eur(t.amount_eur) : '—' %></td></tr>
       <% }) %>
     </table>

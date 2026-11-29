@@ -7,13 +7,13 @@
     <h2>Vérifications</h2>
     <div class="badges" style="margin-bottom:10px"><%- include('partials/badges', { a: user }) %></div>
     <dl class="facts">
-      <dt>SIRET</dt><dd><%= user.siret %> · <%= { verifie: '✓ vérifié (INSEE)' + (user.siret_name ? ` – ${user.siret_name}` : ''), echec: '✗ refusé', non_verifie: '⏳ en cours de vérification' }[user.siret_status] %></dd>
+      <dt>SIRET</dt><dd><%= user.siret %> · <%= { verifie: '✓ vérifié (INSEE)' + (user.siret_name ? ` – ${user.siret_name}` : ''), echec: '✗ refusé', non_verifie: 'en cours de vérification' }[user.siret_status] %></dd>
       <dt>Téléphone</dt><dd><%= user.phone_verified ? '✓ vérifié' : '' %><% if (!user.phone_verified) { %><a href="/verification-telephone">Vérifier maintenant</a><% } %></dd>
-      <dt>Décennale</dt><dd><%= { absente: 'non fournie', en_attente: '⏳ en cours de vérification', validee: '✓ validée', refusee: '✗ refusée, renvoyez un document' }[user.insurance_status] %><%= user.insurance_expires ? ` · expire le ${fmtDate(user.insurance_expires)}` : '' %></dd>
-      <dt>RGE</dt><dd><%= { non: 'non déclaré', en_attente: '⏳ en cours de vérification', validee: '✓ validé', refusee: '✗ refusé' }[user.rge_status] %></dd>
+      <dt>Décennale</dt><dd><%= { absente: 'non fournie', en_attente: 'en cours de vérification', validee: '✓ validée', refusee: '✗ refusée, renvoyez un document' }[user.insurance_status] %><%= user.insurance_expires ? ` · expire le ${fmtDate(user.insurance_expires)}` : '' %></dd>
+      <dt>RGE</dt><dd><%= { non: 'non déclaré', en_attente: 'en cours de vérification', validee: '✓ validé', refusee: '✗ refusé' }[user.rge_status] %></dd>
     </dl>
     <form id="assurance" method="post" action="/artisan/profil/assurance?_csrf=<%= csrf %>" enctype="multipart/form-data" style="margin-top:14px">
-      <label class="drop"><input type="file" name="insurance" accept="application/pdf,image/jpeg,image/png" required onchange="document.getElementById('insName').textContent=this.files[0].name">📎 <span id="insName">Attestation d'assurance décennale (PDF ou photo)</span></label>
+      <label class="drop"><input type="file" name="insurance" accept="application/pdf,image/jpeg,image/png" required onchange="document.getElementById('insName').textContent=this.files[0].name"><%- ico('paperclip') %> <span id="insName">Attestation d'assurance décennale (PDF ou photo)</span></label>
       <div class="two-col" style="margin-top:10px">
         <div class="field"><label for="expires">Date de fin de validité</label><input type="date" id="expires" name="expires" value="<%= user.insurance_expires || '' %>"></div>
         <div class="field" style="align-self:end"><label class="check"><input type="checkbox" name="rge" value="1" <%= user.rge ? 'checked' : '' %>> Je suis qualifié RGE</label></div>
@@ -29,7 +29,7 @@
     <div class="field"><label for="company">Entreprise</label><input type="text" id="company" name="company" value="<%= v.company %>"></div>
     <div class="field"><label for="phone">Téléphone</label><input type="tel" id="phone" name="phone" value="<%= v.phone %>"><div class="hint">Changer de numéro demandera une nouvelle vérification.</div></div>
     <div class="field"><label>Métiers</label>
-      <div class="chips"><% const sel = (v.trades||'').split(','); CATEGORIES.forEach(c => { %><label class="choice"><input type="checkbox" name="trades" value="<%= c.slug %>" <%= sel.includes(c.slug)?'checked':'' %>><span><%= c.icon %> <%= c.label %></span></label><% }) %></div>
+      <div class="chips"><% const sel = (v.trades||'').split(','); CATEGORIES.forEach(c => { %><label class="choice"><input type="checkbox" name="trades" value="<%= c.slug %>" <%= sel.includes(c.slug)?'checked':'' %>><span><%- ico(c.slug) %> <%= c.label %></span></label><% }) %></div>
     </div>
     <div class="field"><label for="bio">Présentation</label><textarea id="bio" name="bio" maxlength="600" style="min-height:100px"><%= v.bio || '' %></textarea></div>
     <h2 id="zone" style="margin-top:8px">Zone et alertes</h2>
@@ -47,6 +47,6 @@
     </div>
     <button class="btn btn-primary btn-lg btn-block">Enregistrer</button>
   </form>
-  <p class="center" style="margin-top:16px"><a href="/artisan/stats">📊 Mes statistiques</a> · <a href="/artisan/parrainage">🎁 Parrainage</a></p>
+  <p class="center" style="margin-top:16px"><a href="/artisan/stats"><%- ico('chart-column') %> Mes statistiques</a> · <a href="/artisan/parrainage"><%- ico('gift') %> Parrainage</a></p>
 </div>
 <%- include('partials/foot') %>

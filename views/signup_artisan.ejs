@@ -1,6 +1,8 @@
 <%- include('partials/head') %>
-<div class="container narrow page">
-  <span class="badge badge-accent">🎁 <%= WELCOME_CREDITS %> crédits offerts<%= v.referral ? ` + ${REFERRAL.referee} avec le parrainage` : "" %></span>
+<div class="auth">
+<div class="media"><%- img('lamelleuse', { w: 1200, eager: true, sizes: '50vw' }) %><blockquote>Des chantiers près de chez vous, sans abonnement imposé.<small>Inscription gratuite · <%= WELCOME_CREDITS %> crédits offerts</small></blockquote></div>
+<div class="pane wide"><div>
+  <span class="badge badge-accent"><%- ico('gift') %> <%= WELCOME_CREDITS %> crédits offerts<%= v.referral ? ` + ${REFERRAL.referee} avec le parrainage` : "" %></span>
   <h1 style="margin-top:8px">Créer mon compte artisan</h1>
   <p class="muted">Gratuit, sans abonnement. Vous ne payez que les contacts que vous choisissez.</p>
   <% if (errors.length) { %><div class="alert alert-error" role="alert">Merci de corriger :<ul><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul></div><% } %>
@@ -15,7 +17,7 @@
       <label>Vos métiers</label>
       <div class="chips">
         <% const sel = [].concat(v.trades || []); CATEGORIES.forEach(c => { %>
-          <label class="choice"><input type="checkbox" name="trades" value="<%= c.slug %>" <%= sel.includes(c.slug)?'checked':'' %>><span><%= c.icon %> <%= c.label %></span></label>
+          <label class="choice"><input type="checkbox" name="trades" value="<%= c.slug %>" <%= sel.includes(c.slug)?'checked':'' %>><span><%- ico(c.slug) %> <%= c.label %></span></label>
         <% }) %>
       </div>
     </div>
@@ -44,5 +46,6 @@
     <p class="small muted">Votre SIRET est vérifié automatiquement auprès de l'INSEE. Un code SMS vous sera envoyé pour vérifier votre téléphone.</p>
     <button class="btn btn-accent btn-lg btn-block">Créer mon compte et voir les chantiers</button>
   </form>
+</div></div>
 </div>
 <%- include('partials/foot') %>

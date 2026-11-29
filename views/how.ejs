@@ -1,19 +1,38 @@
 <%- include('partials/head') %>
-<div class="container narrow page">
-  <h1>Comment ça marche</h1>
-  <h2 style="margin-top:24px">Pour les particuliers</h2>
-  <div class="stack steps">
-    <div class="step"><h3>Déposez votre projet en 2 minutes</h3><p class="muted">Pas besoin de compte au préalable : il est créé à la fin du formulaire.</p></div>
-    <div class="step"><h3>Recevez jusqu'à <%= MAX_UNLOCKS %> appels d'artisans</h3><p class="muted">Vos coordonnées ne sont jamais publiques. Seuls les artisans qui s'engagent (en payant le contact) les voient, et leur nombre est limité.</p></div>
-    <div class="step"><h3>Suivez tout depuis votre espace</h3><p class="muted">Voyez qui a pris votre projet, consultez leurs avis, clôturez le projet dès que vous avez trouvé.</p></div>
+<section class="page-hero">
+  <div class="media"><%- img('extension', { w: 1600, eager: true }).replace('<img ', '<img data-parallax=".06" ') %></div>
+  <div class="container"><span class="kicker">Mode d'emploi</span><h1 style="margin-top:14px">Comment ça marche</h1><p>Un service simple pour les particuliers, équitable pour les artisans : peu d'intermédiaires, pas d'abonnement imposé, des coordonnées qui ne circulent pas.</p></div>
+</section>
+<div class="container page">
+  <div class="how-grid" style="align-items:start">
+    <div>
+      <span class="kicker reveal">Pour les particuliers</span>
+      <h2 class="reveal" style="margin:12px 0 22px">Trois étapes, zéro démarchage.</h2>
+      <div class="process">
+        <div class="p-step reveal"><span class="n">01</span><div><h3>Déposez votre projet en 2 minutes</h3><p>Pas besoin de compte au préalable : il est créé à la fin du formulaire.</p></div></div>
+        <div class="p-step reveal" style="--d:.06s"><span class="n">02</span><div><h3>Recevez jusqu'à <%= MAX_UNLOCKS %> appels d'artisans</h3><p>Vos coordonnées ne sont jamais publiques. Seuls les artisans qui s'engagent (en payant le contact) les voient, et leur nombre est limité.</p></div></div>
+        <div class="p-step reveal" style="--d:.12s"><span class="n">03</span><div><h3>Suivez tout depuis votre espace</h3><p>Messagerie, devis comparés côte à côte, signature en ligne et suivi du chantier.</p></div></div>
+      </div>
+      <a class="btn btn-accent btn-lg reveal" style="margin-top:24px" href="/projet/nouveau">Déposer mon projet <%- ico('arrow-right','i-go') %></a>
+    </div>
+    <div>
+      <span class="kicker reveal">Pour les artisans</span>
+      <h2 class="reveal" style="margin:12px 0 22px">Vous choisissez vos chantiers.</h2>
+      <div class="process">
+        <div class="p-step reveal"><span class="n">01</span><div><h3>Inscription gratuite</h3><p>Indiquez vos métiers et vos départements. <%= WELCOME_CREDITS %> crédits offerts.</p></div></div>
+        <div class="p-step reveal" style="--d:.06s"><span class="n">02</span><div><h3>Consultez les projets gratuitement</h3><p>Description, budget, délai, ville, photos : tout est visible avant d'acheter.</p></div></div>
+        <div class="p-step reveal" style="--d:.12s"><span class="n">03</span><div><h3>Débloquez les contacts qui vous intéressent</h3><p>Le prix dépend du budget du chantier et s'affiche avant l'achat. Aucun abonnement obligatoire.</p></div></div>
+      </div>
+      <a class="btn btn-ghost btn-lg reveal" style="margin-top:24px" href="/inscription/artisan">Créer mon compte pro</a>
+    </div>
   </div>
-  <h2 style="margin-top:32px">Pour les artisans</h2>
-  <div class="stack steps">
-    <div class="step"><h3>Inscription gratuite</h3><p class="muted">Indiquez vos métiers et vos départements. <%= WELCOME_CREDITS %> crédits offerts.</p></div>
-    <div class="step"><h3>Consultez les projets gratuitement</h3><p class="muted">Description, budget, délai, ville : tout est visible avant d'acheter.</p></div>
-    <div class="step"><h3>Débloquez les contacts qui vous intéressent</h3><p class="muted">Le prix dépend du budget du chantier. Aucun abonnement.</p></div>
+  <div class="narrow" style="margin:72px auto 0">
+    <span class="kicker">Questions fréquentes</span>
+    <h2 style="margin:12px 0 18px">Ce qu'on nous demande souvent</h2>
+    <details class="card"><summary>Pourquoi limiter à <%= MAX_UNLOCKS %> artisans par projet ?</summary><p class="muted">Pour que le particulier ne soit pas harcelé d'appels, et pour que chaque artisan ait une vraie chance de décrocher le chantier.</p></details>
+    <details class="card"><summary>Mes coordonnées sont-elles revendues ?</summary><p class="muted">Non. Elles ne sont transmises qu'aux artisans qui débloquent votre projet, dans la limite indiquée, et uniquement pour ce projet.</p></details>
+    <details class="card"><summary>Comment les artisans sont-ils vérifiés ?</summary><p class="muted">Le SIRET est contrôlé auprès de l'INSEE à l'inscription, l'attestation d'assurance décennale est vérifiée par notre équipe et le téléphone par SMS. Les badges affichés sur chaque profil indiquent ce qui a été contrôlé.</p></details>
+    <details class="card"><summary>Et si un contact est faux ?</summary><p class="muted">L'artisan le signale sous <%= REFUND_WINDOW_H %> h. Après vérification, ses crédits lui sont rendus.</p></details>
   </div>
-  <details class="card" style="margin-top:24px"><summary>Pourquoi limiter à <%= MAX_UNLOCKS %> artisans par projet ?</summary><p class="muted">Pour que le particulier ne soit pas harcelé d'appels, et pour que chaque artisan ait une vraie chance de décrocher le chantier.</p></details>
-  <details class="card"><summary>Mes coordonnées sont-elles revendues ?</summary><p class="muted">Non. Elles ne sont transmises qu'aux artisans qui débloquent votre projet, dans la limite indiquée, et uniquement pour ce projet.</p></details>
 </div>
 <%- include('partials/foot') %>

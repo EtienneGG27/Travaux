@@ -2,8 +2,9 @@
 <div class="container page">
   <a href="/artisan" class="small">‹ Tous les projets</a>
   <div class="detail-grid <%= unlock ? 'contact-first' : '' %>" style="margin-top:8px">
-    <div class="card">
-      <div class="row"><span class="badge badge-brand"><%= cat(p.category).icon %> <%= cat(p.category).label %></span><% if (p.delai==='urgent') { %><span class="badge badge-urgent">⚡ Urgent</span><% } %><span class="small muted"><%= ago(p.created_at) %> · vu <%= p.views %> fois</span></div>
+    <div class="card" style="padding-top:0;overflow:hidden">
+      <div class="detail-cover" style="margin:0 -22px 18px;border-radius:0"><%- img(p.category, { w: 1100, ratio: 21/8, eager: true, sizes: '(min-width: 820px) 60vw, 100vw' }) %></div>
+      <div class="row"><span class="badge badge-brand"><%- ico(p.category) %> <%= cat(p.category).label %></span><% if (p.delai==='urgent') { %><span class="badge badge-urgent"><%- ico('zap') %> Urgent</span><% } %><span class="small muted"><%= ago(p.created_at) %> · vu <%= p.views %> fois</span></div>
       <h1 style="margin-top:10px;font-size:1.5rem"><%= p.title %></h1>
       <p style="white-space:pre-line"><%= p.description %></p>
       <% if (photos.length) { %><div class="photos"><% photos.forEach(f => { %><a href="/uploads/photos/<%= f %>" target="_blank"><img src="/uploads/photos/<%= f %>" alt="Photo du chantier" loading="lazy"></a><% }) %></div><% } %>
@@ -12,7 +13,7 @@
         <dt>Budget</dt><dd><%= lbl(BUDGETS, p.budget) %></dd>
         <dt>Délai</dt><dd><%= lbl(DELAIS, p.delai) %></dd>
         <% if (p.property) { %><dt>Bien</dt><dd><%= p.property %></dd><% } %>
-        <dt>Client</dt><dd><%= client.phone_verified ? '📱 Téléphone vérifié' : 'Téléphone non vérifié' %></dd>
+        <dt>Client</dt><dd><%= client.phone_verified ? '✓ Téléphone vérifié' : 'Téléphone non vérifié' %></dd>
         <dt>Artisans</dt><dd><span class="slots"><% for (let i=0;i<max;i++){ %><i class="<%= i < count ? 'taken':'' %>"></i><% } %></span> <%= count %>/<%= max %> ont déjà débloqué</dd>
       </dl>
     </div>
@@ -21,15 +22,15 @@
         <div class="contact-box"><b>Contact remboursé</b><p class="small muted">Vous avez signalé ce contact (<%= lbl(REPORT_REASONS, unlock.report_reason) %>) et été remboursé de <%= unlock.credits_spent %> crédits.</p></div>
       <% } else if (unlock) { %>
         <div class="contact-box unlocked">
-          <b>✓ Coordonnées du client<%= unlock.exclusive ? ' · ⭐ exclusif' : '' %></b>
-          <div class="contact-line">👤 <%= client.first_name %> <%= client.last_name %></div>
-          <div class="contact-line">📞 <a href="tel:<%= (client.phone||'').replace(/\s/g,'') %>"><%= client.phone %></a></div>
-          <div class="contact-line">✉️ <a href="mailto:<%= client.email %>?subject=<%= encodeURIComponent('Votre projet : ' + p.title) %>"><%= client.email %></a></div>
-          <div class="contact-line">📍 <%= p.postal_code %> <%= p.city %></div>
+          <b>✓ Coordonnées du client<%= unlock.exclusive ? ' · exclusif' : '' %></b>
+          <div class="contact-line"><%- ico('user') %> <%= client.first_name %> <%= client.last_name %></div>
+          <div class="contact-line"><%- ico('phone') %> <a href="tel:<%= (client.phone||'').replace(/\s/g,'') %>"><%= client.phone %></a></div>
+          <div class="contact-line"><%- ico('mail') %> <a href="mailto:<%= client.email %>?subject=<%= encodeURIComponent('Votre projet : ' + p.title) %>"><%= client.email %></a></div>
+          <div class="contact-line"><%- ico('map-pin') %> <%= p.postal_code %> <%= p.city %></div>
           <a class="btn btn-primary btn-block btn-lg" href="tel:<%= (client.phone||'').replace(/\s/g,'') %>" style="margin-top:8px">Appeler maintenant</a>
           <div class="row" style="margin-top:8px">
-            <a class="btn btn-ghost btn-sm" style="flex:1" href="/messages/<%= unlock.id %>">💬 Message</a>
-            <% if (quote) { %><a class="btn btn-ghost btn-sm" style="flex:1" href="/devis/<%= quote.id %>">📄 Mon devis</a><% } else { %><a class="btn btn-ghost btn-sm" style="flex:1" href="/devis/nouveau/<%= unlock.id %>">📄 Faire un devis</a><% } %>
+            <a class="btn btn-ghost btn-sm" style="flex:1" href="/messages/<%= unlock.id %>"><%- ico('message-square') %> Message</a>
+            <% if (quote) { %><a class="btn btn-ghost btn-sm" style="flex:1" href="/devis/<%= quote.id %>"><%- ico('file-text') %> Mon devis</a><% } else { %><a class="btn btn-ghost btn-sm" style="flex:1" href="/devis/nouveau/<%= unlock.id %>"><%- ico('file-text') %> Faire un devis</a><% } %>
           </div>
         </div>
         <form class="card" method="post" action="/artisan/contacts/<%= unlock.id %>" style="margin-top:12px">
@@ -55,19 +56,19 @@
       <% } else { %>
         <div class="contact-box">
           <b>Coordonnées du client</b>
-          <div class="contact-line">👤 <%= maskName(client) %></div>
-          <div class="contact-line">📞 <span class="blur" aria-hidden="true"><%= maskPhone(client.phone) %></span><span class="visually-hidden">masqué</span></div>
-          <div class="contact-line">✉️ <span class="blur" aria-hidden="true"><%= maskEmail(client.email) %></span><span class="visually-hidden">masqué</span></div>
+          <div class="contact-line"><%- ico('user') %> <%= maskName(client) %></div>
+          <div class="contact-line"><%- ico('phone') %> <span class="blur" aria-hidden="true"><%= maskPhone(client.phone) %></span><span class="visually-hidden">masqué</span></div>
+          <div class="contact-line"><%- ico('mail') %> <span class="blur" aria-hidden="true"><%= maskEmail(client.email) %></span><span class="visually-hidden">masqué</span></div>
           <div style="margin-top:12px">
             <form method="post" action="/artisan/projet/<%= p.id %>/debloquer">
               <input type="hidden" name="_csrf" value="<%= csrf %>">
-              <button class="btn btn-accent btn-lg btn-block">Débloquer pour 🪙 <%= pricing.normal %> crédits</button>
+              <button class="btn btn-accent btn-lg btn-block">Débloquer pour <%- ico('coins') %> <%= pricing.normal %> crédits</button>
             </form>
             <% if (pricing.notes.length) { %><p class="small muted center" style="margin:6px 0 0"><%= pricing.notes.join(' · ') %></p><% } %>
             <% if (count === 0) { %>
               <form method="post" action="/artisan/projet/<%= p.id %>/debloquer" style="margin-top:8px" data-confirm="Réserver ce projet pour vous seul pour <%= pricing.exclusivePrice %> crédits ?">
                 <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="exclusive" value="1">
-                <button class="btn btn-ghost btn-block">⭐ Exclusivité : <%= pricing.exclusivePrice %> crédits</button>
+                <button class="btn btn-ghost btn-block"><%- ico('star') %> Exclusivité : <%= pricing.exclusivePrice %> crédits</button>
               </form>
               <p class="small muted center" style="margin:6px 0 0">Vous serez le seul artisan à recevoir ce contact.</p>
             <% } %>

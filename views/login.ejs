@@ -1,9 +1,12 @@
 <%- include('partials/head') %>
-<div class="container page" style="max-width:440px">
-  <h1>Connexion</h1>
+<div class="auth">
+<div class="media"><%- img('chaise', { w: 1200, eager: true, sizes: '50vw' }) %><blockquote>« Je choisis les chantiers que je veux, près de chez moi, et je sais exactement ce que je paie. »<small>Témoignage illustratif · artisan menuisier</small></blockquote></div>
+<div class="pane"><div>
+  <span class="kicker">Espace membre</span>
+  <h1 style="margin-top:12px">Connexion</h1>
   <% if (DEMO) { %><% } %>
   <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
-  <form id="login" method="post" action="/connexion" class="card">
+  <form id="login" method="post" action="/connexion" class="card" style="margin-top:18px">
     <input type="hidden" name="_csrf" value="<%= csrf %>">
     <div class="field"><label for="email">E-mail</label><input type="email" id="email" name="email" autocomplete="email" required value="<%= email %>"></div>
     <div class="field"><label for="password">Mot de passe</label><input type="password" id="password" name="password" autocomplete="current-password" required></div>
@@ -17,5 +20,6 @@
     </div><% } %>
   </form>
   <p class="center" style="margin-top:20px">Pas encore de compte ?<br><a href="/projet/nouveau">Déposer un projet</a> · <a href="/inscription/artisan">Inscription artisan</a></p>
+</div></div>
 </div>
 <%- include('partials/foot') %>

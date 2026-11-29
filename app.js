@@ -6,6 +6,8 @@ const { db, ...C } = require('./db');
 const { leadPrice } = require('./lib/pricing');
 const { renewPlanIfDue } = require('./lib/credits');
 const payments = require('./lib/payments');
+const { ico } = require('./lib/icons');
+const photos = require('./lib/photos');
 
 const app = express();
 const BRAND = 'Batimatch';
@@ -77,7 +79,7 @@ app.use((req, res, next) => {
   if (!req.session.sid) req.session.sid = crypto.randomBytes(8).toString('hex');
   const unread = user ? db.prepare('SELECT COUNT(*) n FROM notifications WHERE user_id = ? AND read = 0').get(user.id).n : 0;
   Object.assign(res.locals, C, {
-    BRAND, cat, lbl, ago, fmtDate, eur, maskName, maskPhone, maskEmail, slugify, leadPrice, unread,
+    BRAND, cat, lbl, ago, ico, img: photos.img, photoUrl: photos.photoUrl, photo: photos.photo, CAT_PHOTO: photos.CAT_PHOTO, fmtDate, eur, maskName, maskPhone, maskEmail, slugify, leadPrice, unread,
     PAYMENT_MODE: payments.mode, path: req.path, csrf: req.session.csrf,
     BASE_URL: process.env.BASE_URL || `${req.protocol}://${req.get('host')}`,
     meta: { description: 'Batimatch met en relation les particuliers qui ont des travaux avec des artisans vérifiés de leur secteur. Gratuit pour les particuliers.' },

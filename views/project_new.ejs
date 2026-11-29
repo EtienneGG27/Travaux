@@ -2,7 +2,7 @@
 <div class="container page">
 <form class="wizard" id="wizard" method="post" action="/projet/nouveau?_csrf=<%= csrf %>" enctype="multipart/form-data" novalidate data-logged="<%= user ? 1 : 0 %>">
   <input type="hidden" name="_csrf" value="<%= csrf %>">
-  <div class="row small muted"><span id="stepLabel">Étape 1</span><span class="spacer"></span><span>⏱ 2 minutes · gratuit</span></div>
+  <div class="row small muted"><span id="stepLabel">Étape 1</span><span class="spacer"></span><span><%- ico('timer') %> 2 minutes · gratuit</span></div>
   <div class="progress" aria-hidden="true"><% for (let i = 0; i < (user ? 4 : 5); i++) { %><i></i><% } %></div>
 
   <% if (errors.length) { %><div class="alert alert-error" role="alert">Merci de corriger :<ul><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul></div><% } %>
@@ -12,7 +12,7 @@
     <div class="field" data-required="category">
       <div class="choices c3" role="radiogroup" aria-label="Type de travaux">
         <% CATEGORIES.forEach(c => { %>
-          <label class="choice"><input type="radio" name="category" value="<%= c.slug %>" <%= (v.category||pre)===c.slug?'checked':'' %>><span><span class="ico"><%= c.icon %></span><%= c.label %></span></label>
+          <label class="choice"><input type="radio" name="category" value="<%= c.slug %>" <%= (v.category||pre)===c.slug?'checked':'' %>><span><span class="ico"><%- ico(c.slug) %></span><%= c.label %></span></label>
         <% }) %>
       </div>
       <div class="err-msg">Choisissez un type de travaux.</div>
@@ -44,7 +44,7 @@
     </div>
     <div class="field">
       <label>Photos <span class="muted small">(facultatif, 5 maximum)</span></label>
-      <label class="drop" id="drop"><input type="file" name="photos" id="photos" accept="image/jpeg,image/png,image/webp" multiple>📷 Ajouter des photos du chantier<div class="hint">Les artisans estiment mieux avec des photos. JPG ou PNG, 5 Mo maximum chacune.</div></label>
+      <label class="drop" id="drop"><input type="file" name="photos" id="photos" accept="image/jpeg,image/png,image/webp" multiple><%- ico('camera') %> Ajouter des photos du chantier<div class="hint">Les artisans estiment mieux avec des photos. JPG ou PNG, 5 Mo maximum chacune.</div></label>
       <div class="photos" id="previews"></div>
     </div>
     <div class="field">
@@ -55,7 +55,7 @@
 
   <section class="wstep" data-step="3">
     <h1>Budget et délai</h1>
-    <div class="estimate" id="estimate" hidden><b>💡 Prix constatés pour ce type de travaux</b> <span class="muted small">(indicatif)</span><table id="estimateRows"></table><a class="small" href="/prix-travaux" target="_blank">Tous les prix</a></div>
+    <div class="estimate" id="estimate" hidden><b><%- ico('lightbulb') %> Prix constatés pour ce type de travaux</b> <span class="muted small">(indicatif)</span><table id="estimateRows"></table><a class="small" href="/prix-travaux" target="_blank">Tous les prix</a></div>
     <div class="field" data-required="budget">
       <label>Quel budget envisagez-vous ?</label>
       <div class="chips"><% BUDGETS.forEach(b => { %><label class="choice"><input type="radio" name="budget" value="<%= b.slug %>" <%= v.budget===b.slug?'checked':'' %>><span><%= b.label %></span></label><% }) %></div>

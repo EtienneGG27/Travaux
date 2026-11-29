@@ -3,7 +3,7 @@
   <h1>Modération</h1>
   <h2>Projets en attente (<%= projects.length %>)</h2>
   <% if (!projects.length) { %><p class="muted">Rien à modérer.</p><% } %>
-  <% projects.forEach(p => { %><div class="card"><div class="row"><b style="flex:1"><%= cat(p.category).icon %> <%= p.title %></b><span class="badge badge-warn"><%= p.moderation_reason %></span></div>
+  <% projects.forEach(p => { %><div class="card"><div class="row"><b style="flex:1"><%- ico(p.category) %> <%= p.title %></b><span class="badge badge-warn"><%= p.moderation_reason %></span></div>
     <p class="small" style="white-space:pre-line;margin:8px 0"><%= p.description %></p><div class="small muted"><%= p.first_name %> <%= p.last_name %> · <%= p.email %> · <%= p.postal_code %> <%= p.city %> · <%= ago(p.created_at) %></div>
     <div class="row" style="margin-top:10px">
       <form method="post" action="/admin/projet/<%= p.id %>/moderer"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="decision" value="ok"><button class="btn btn-primary btn-sm">✓ Publier</button></form>

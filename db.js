@@ -217,6 +217,9 @@ function seed() {
   db.prepare('UPDATE users SET loyalty_spent = 11 WHERE id = ?').run(a1);
   db.prepare('INSERT INTO reviews (project_id, artisan_id, client_id, rating, comment) VALUES (?,?,?,?,?)')
     .run(ids[10], a1, c2, 5, 'Intervention rapide, travail propre et prix respecté. Je recommande !');
+  const insR = db.prepare("INSERT INTO reviews (project_id, artisan_id, client_id, rating, comment, created_at) VALUES (?,?,?,?,?, datetime('now', ?))");
+  insR.run(ids[2], a3, c1, 5, "Deux couches partout, les plinthes protégées, le chantier rendu propre chaque soir. Délai tenu à la journée près.", '-40 days');
+  insR.run(ids[0], a2, c3, 4, "Tableau électrique remis aux normes en une journée. Explications claires, juste un petit retard le matin.", '-60 days');
 
   // Deux devis concurrents sur la salle de bain, pour montrer le comparateur
   const insQ = db.prepare(`INSERT INTO quotes (number, unlock_id, project_id, artisan_id, client_id, lines, total_ht, vat_rate, total_ttc, duration, start_date, deposit_pct, notes, created_at)

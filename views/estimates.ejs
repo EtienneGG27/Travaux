@@ -1,14 +1,17 @@
 <%- include('partials/head') %>
+<section class="page-hero">
+  <div class="media"><%- img('rouleau', { w: 1600, eager: true }).replace('<img ', '<img data-parallax=".06" ') %></div>
+  <div class="container"><span class="kicker">Guide des prix</span><h1 style="margin-top:14px">Combien coûtent vos travaux ?</h1><p>Fourchettes indicatives, fourniture et pose, TTC. Le prix réel dépend de l'état du logement, de l'accès et des matériaux : demandez plusieurs devis.</p></div>
+</section>
 <div class="container page">
-  <h1>Combien coûtent vos travaux ?</h1>
-  <p class="muted">Fourchettes indicatives, fourniture et pose, TTC. Le prix réel dépend de l'état du logement, de l'accès et des matériaux : demandez plusieurs devis.</p>
-  <div class="grid grid-2" style="margin-top:16px">
+  <div class="grid grid-2">
     <% CATEGORIES.forEach(c => { %>
-      <div class="card">
-        <div class="row"><div class="lead-ico"><%= c.icon %></div><h2 style="margin:0;font-size:1.15rem"><%= c.label %></h2></div>
+      <div class="card reveal" style="padding:0;overflow:hidden" id="<%= c.slug %>">
+        <div class="detail-cover" style="aspect-ratio:21/7;border-radius:0;margin:0"><%- img(c.slug, { w: 900, ratio: 3, sizes: '(min-width: 640px) 50vw, 100vw' }) %><span class="badge"><%- ico(c.slug) %> <%= c.label %></span></div>
+        <div style="padding:6px 22px 22px">
         <table style="margin-top:10px"><% (estimates[c.slug] || []).forEach(r => { %><tr><td><%= r[0] %></td><td style="white-space:nowrap"><b><%= r[1] %></b></td></tr><% }) %></table>
-        <a class="btn btn-ghost btn-sm" style="margin-top:12px" href="/projet/nouveau?categorie=<%= c.slug %>">Recevoir des devis</a>
-      </div>
+        <a class="btn btn-ghost btn-sm" style="margin-top:12px" href="/projet/nouveau?categorie=<%= c.slug %>">Recevoir des devis <%- ico('arrow-right','i-go') %></a>
+      </div></div>
     <% }) %>
   </div>
 </div>

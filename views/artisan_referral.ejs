@@ -12,6 +12,6 @@
   </div>
   <h2 style="margin-top:24px">Mes filleuls (<%= filleuls.length %>)</h2>
   <% if (!filleuls.length) { %><p class="muted">Aucun filleul pour l'instant.</p><% } %>
-  <% filleuls.forEach(f => { %><div class="card row"><b style="flex:1"><%= f.company %></b><span class="small muted">inscrit <%= ago(f.created_at) %></span><%= f.referral_rewarded ? '✓ +' + REFERRAL.referrer + ' crédits' : '⏳ en attente du 1er achat' %></div><% }) %>
+  <% filleuls.forEach(f => { %><div class="card row"><b style="flex:1"><%= f.company %></b><span class="small muted">inscrit <%= ago(f.created_at) %></span><%= f.referral_rewarded ? '✓ +' + REFERRAL.referrer + ' crédits' : 'en attente du 1er achat' %></div><% }) %>
 </div>
 <%- include('partials/foot') %>

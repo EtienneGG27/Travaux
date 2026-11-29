@@ -1,6 +1,6 @@
 // Service worker : fichiers statiques en cache, pages en « réseau d'abord » avec page hors ligne.
-const CACHE = 'batimatch-v3';
-const ASSETS = ['/style.css', '/app.js', '/icon.svg', '/icon-192.png', '/hors-ligne'];
+const CACHE = 'batimatch-v4';
+const ASSETS = ['/style.css', '/app.js', '/fonts/archivo.woff2', '/icon.svg', '/icon-192.png', '/hors-ligne'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

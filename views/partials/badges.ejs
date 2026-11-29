@@ -1,4 +1,4 @@
 <% if (a.siret_status === 'verifie') { %><span class="badge badge-ok" title="SIRET vérifié auprès de l'INSEE">✓ SIRET vérifié</span><% } %>
-<% if (a.insurance_status === 'validee') { %><span class="badge badge-ok" title="Attestation d'assurance décennale contrôlée">🛡️ Assuré décennale</span><% } %>
-<% if (a.rge_status === 'validee') { %><span class="badge badge-brand" title="Reconnu garant de l'environnement">🌱 RGE</span><% } %>
-<% if (a.phone_verified) { %><span class="badge">📱 Tél. vérifié</span><% } %>
+<% if (a.insurance_status === 'validee') { %><span class="badge badge-ok" title="Attestation d'assurance décennale contrôlée"><%- ico('shield-check') %> Assuré décennale</span><% } %>
+<% if (a.rge_status === 'validee') { %><span class="badge badge-brand" title="Reconnu garant de l'environnement"><%- ico('sprout') %> RGE</span><% } %>
+<% if (a.phone_verified) { %><span class="badge"><%- ico('smartphone') %> Tél. vérifié</span><% } %>

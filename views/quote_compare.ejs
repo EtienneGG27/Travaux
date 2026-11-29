@@ -7,10 +7,10 @@
   <div class="card compare">
     <table>
       <tr><th></th><% quotes.forEach(q => { %><th style="text-transform:none;font-size:.95rem;color:var(--ink)"><a href="/artisans/<%= q.aid %>"><%= q.company %></a></th><% }) %></tr>
-      <tr><td>Total TTC</td><% quotes.forEach(q => { %><td class="<%= q.total_ttc === min ? 'best' : '' %>"><%= eur(q.total_ttc) %><%= q.total_ttc === min ? ' 👍' : '' %></td><% }) %></tr>
+      <tr><td>Total TTC</td><% quotes.forEach(q => { %><td class="<%= q.total_ttc === min ? 'best' : '' %>"><%= eur(q.total_ttc) %><%= q.total_ttc === min ? ' ' : '' %></td><% }) %></tr>
       <tr><td>Total HT</td><% quotes.forEach(q => { %><td><%= eur(q.total_ht) %></td><% }) %></tr>
       <tr><td>Note clients</td><% quotes.forEach(q => { %><td class="<%= q.rating && q.rating === maxR ? 'best' : '' %>"><%= q.rating ? `★ ${q.rating} (${q.nb})` : '—' %></td><% }) %></tr>
-      <tr><td>Garanties</td><% quotes.forEach(q => { %><td><%= q.insurance_status==='validee' ? '🛡️ Décennale' : '—' %><%= q.rge_status==='validee' ? ' · 🌱 RGE' : '' %></td><% }) %></tr>
+      <tr><td>Garanties</td><% quotes.forEach(q => { %><td><%= q.insurance_status==='validee' ? '✓ Décennale' : '—' %><%= q.rge_status==='validee' ? ' · RGE' : '' %></td><% }) %></tr>
       <tr><td>Durée</td><% quotes.forEach(q => { %><td><%= q.duration || '—' %></td><% }) %></tr>
       <tr><td>Début</td><% quotes.forEach(q => { %><td><%= q.start_date ? fmtDate(q.start_date) : '—' %></td><% }) %></tr>
       <tr><td>Acompte</td><% quotes.forEach(q => { %><td><%= q.deposit_pct %> %</td><% }) %></tr>

@@ -1,6 +1,6 @@
 <%- include('partials/head') %>
 <div class="container page" style="max-width:760px">
-  <div class="row no-print" style="margin-bottom:12px"><a href="/artisan/credits" class="small">‹ Mes crédits</a><span class="spacer"></span><button class="btn btn-primary btn-sm" onclick="print()">🖨️ Imprimer / PDF</button></div>
+  <div class="row no-print" style="margin-bottom:12px"><a href="/artisan/credits" class="small">‹ Mes crédits</a><span class="spacer"></span><button class="btn btn-primary btn-sm" onclick="print()"><%- ico('printer') %> Imprimer / PDF</button></div>
   <div class="card doc">
     <div class="row" style="align-items:flex-start"><div><div class="logo"><span class="logo-mark">B</span>Batimatch<span class="dot">.</span></div><p class="small muted" style="margin-top:8px">[Raison sociale de l'éditeur]<br>[Adresse]<br>SIREN [à compléter] · TVA [à compléter]</p></div><span class="spacer"></span>
       <div style="text-align:right"><h1 style="font-size:1.4rem;margin:0">Facture</h1><div><b><%= inv.number %></b></div><div class="small muted">du <%= fmtDate(inv.created_at) %></div></div></div>

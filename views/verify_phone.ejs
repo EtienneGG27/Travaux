@@ -1,6 +1,6 @@
 <%- include('partials/head') %>
 <div class="container page" style="max-width:440px">
-  <div class="center"><div style="font-size:2.5rem">📱</div><h1>Vérifiez votre téléphone</h1>
+  <div class="center"><div style="font-size:2.5rem"><%- ico('smartphone') %></div><h1>Vérifiez votre téléphone</h1>
   <p class="muted">Nous avons envoyé un code à 6 chiffres au <b><%= user.phone %></b>. <%= user.role === 'client' ? 'Cette vérification garantit aux artisans un contact fiable : votre projet est publié juste après.' : 'Les clients voient ainsi que votre numéro est vérifié.' %></p></div>
   <% if (demoCode) { %><div class="test-banner">Mode démo (aucun SMS réel) : votre code est <b><%= demoCode %></b></div><% } %>
   <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>

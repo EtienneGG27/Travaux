@@ -1,31 +1,31 @@
 <%- include('partials/head') %>
-<div class="container page">
-  <div class="center" style="max-width:640px;margin:0 auto 24px">
-    <h1>Payez uniquement les contacts qui vous intéressent</h1>
-    <p class="muted">Sans abonnement, sans engagement. Les crédits n'expirent pas. <%= WELCOME_CREDITS %> crédits offerts à l'inscription.</p>
-  </div>
-  <div class="grid grid-3" style="max-width:900px;margin:0 auto">
+<section class="page-hero">
+  <div class="media"><%- img('machine', { w: 1600, eager: true }).replace('<img ', '<img data-parallax=".06" ') %></div>
+  <div class="container"><span class="kicker">Espace pro · Tarifs</span><h1 style="margin-top:14px">Payez seulement les contacts qui vous intéressent.</h1><p>Sans abonnement, sans engagement. Les crédits n'expirent pas. <%= WELCOME_CREDITS %> crédits offerts à l'inscription.</p></div>
+</section>
+<div class="container page" style="padding-top:48px">
+  <div class="grid grid-3" style="max-width:960px;margin:0 auto">
     <% PACKS.forEach(p => { %>
       <div class="card pack <%= p.popular ? 'popular' : '' %>">
         <% if (p.popular) { %><span class="ribbon">Le plus choisi</span><% } %>
         <h3><%= p.label %></h3>
         <div class="amount"><%= p.price %> € <span class="small muted">HT</span></div><div class="small muted"><%= (p.price*(1+VAT)).toFixed(2).replace(".", ",") %> € TTC</div>
         <div class="per"><%= p.credits %> crédits · <%= (p.price / p.credits).toFixed(2).replace('.', ',') %> € le crédit</div>
-        <a class="btn <%= p.popular ? 'btn-accent' : 'btn-primary' %> btn-block" style="margin-top:16px" href="<%= user && user.role==='artisan' ? '/artisan/paiement/' + p.slug : '/inscription/artisan' %>">Choisir</a>
+        <div class="spacer-v"></div><a class="btn <%= p.popular ? 'btn-accent' : 'btn-primary' %> btn-block" href="<%= user && user.role==='artisan' ? '/artisan/paiement/' + p.slug : '/inscription/artisan' %>">Choisir</a>
       </div>
     <% }) %>
   </div>
-  <div class="card pack" style="max-width:900px;margin:24px auto 0;text-align:left">
+  <div class="card pack" style="max-width:960px;margin:24px auto 0;text-align:left">
     <div class="split"><div><span class="badge badge-accent">Abonnement</span><h2 style="margin-top:8px"><%= PLAN.label %> : <%= PLAN.price %> € HT / mois</h2>
     <p class="muted"><%= PLAN.credits %> crédits inclus chaque mois et <b>-<%= PLAN.discount*100 %> % sur chaque contact</b>. Sans engagement.</p></div>
     <div><a class="btn btn-primary btn-lg btn-block" href="<%= user && user.role==='artisan' ? '/artisan/paiement/' + PLAN.slug : '/inscription/artisan' %>">S'abonner</a></div></div>
   </div>
-  <div class="grid grid-3" style="max-width:900px;margin:24px auto 0">
-    <div class="card"><h3>🛡️ Contacts garantis</h3><p class="small muted">Numéros vérifiés par SMS. Contact faux ou injoignable ? Signalez-le sous <%= REFUND_WINDOW_H %> h : remboursé.</p></div>
-    <div class="card"><h3>⭐ Exclusivité</h3><p class="small muted">Réservez un projet pour vous seul (<%= EXCLUSIVE_FACTOR %>× le prix) tant que personne ne l'a pris.</p></div>
-    <div class="card"><h3>🎁 Parrainage & fidélité</h3><p class="small muted">+<%= REFERRAL.referrer %> crédits par confrère parrainé, +<%= LOYALTY.bonus %> crédits tous les <%= LOYALTY.every %> crédits dépensés.</p></div>
+  <div class="grid grid-3" style="max-width:960px;margin:24px auto 0">
+    <div class="card feature"><span class="fi"><%- ico('shield-check') %></span><div><h3>Contacts garantis</h3><p class="small muted" style="margin:0">Numéros vérifiés par SMS. Contact faux ou injoignable ? Signalez-le sous <%= REFUND_WINDOW_H %> h : remboursé.</p></div></div>
+    <div class="card feature"><span class="fi"><%- ico('star') %></span><div><h3>Exclusivité</h3><p class="small muted" style="margin:0">Réservez un projet pour vous seul (<%= EXCLUSIVE_FACTOR %>× le prix) tant que personne ne l'a pris.</p></div></div>
+    <div class="card feature"><span class="fi"><%- ico('gift') %></span><div><h3>Parrainage & fidélité</h3><p class="small muted" style="margin:0">+<%= REFERRAL.referrer %> crédits par confrère parrainé, +<%= LOYALTY.bonus %> crédits tous les <%= LOYALTY.every %> crédits dépensés.</p></div></div>
   </div>
-  <div class="card" style="max-width:900px;margin:24px auto 0">
+  <div class="card" style="max-width:960px;margin:24px auto 0">
     <h2>Prix d'un contact</h2>
     <div class="table-wrap"><table>
       <tr><th>Budget du chantier</th><th>Crédits</th></tr>

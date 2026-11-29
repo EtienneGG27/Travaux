@@ -236,3 +236,42 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 
 // Confirmation avant action payante ou irréversible
 document.querySelectorAll('form[data-confirm]').forEach(f => f.addEventListener('submit', e => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));
+
+// ---------- Effets v3 : apparitions au défilement, compteurs, parallaxe, en-tête ----------
+(function () {
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const els = document.querySelectorAll('.reveal, .reveal-img');
+  if (!('IntersectionObserver' in window) || reduce) { els.forEach(e => e.classList.add('in')); }
+  else {
+    const io = new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    els.forEach(e => io.observe(e));
+    // Compteurs
+    const co = new IntersectionObserver(entries => entries.forEach(en => {
+      if (!en.isIntersecting) return; co.unobserve(en.target);
+      const el = en.target, to = Number(el.dataset.count) || 0, t0 = performance.now(), dur = 1400;
+      const step = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString('fr-FR'); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }), { threshold: 0.5 });
+    document.querySelectorAll('[data-count]').forEach(e => co.observe(e));
+  }
+  // En-tête qui se détache au défilement
+  const bar = document.querySelector('.topbar');
+  const onScroll = () => bar && bar.classList.toggle('scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  // Parallaxe légère sur les photos marquées data-parallax
+  const px = reduce ? [] : [...document.querySelectorAll('[data-parallax]')];
+  if (px.length) {
+    let ticking = false;
+    const run = () => {
+      const vh = window.innerHeight;
+      px.forEach(el => {
+        const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;
+        const k = Number(el.dataset.parallax) || 0.06;
+        const target = el.tagName === 'IMG' ? el : el.querySelector('img');
+        if (target) target.style.translate = `0 ${((r.top + r.height / 2 - vh / 2) * -k).toFixed(1)}px`;
+      });
+      ticking = false;
+    };
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(run); } }, { passive: true }); run();
+  }
+})();

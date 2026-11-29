@@ -2,10 +2,10 @@
 <div class="container narrow page center">
   <div class="empty">
     <% if (p.moderation !== 'ok') { %>
-    <div class="ico">🔎</div><h1>Projet reçu, en cours de vérification</h1>
+    <div class="ico"><%- ico('search') %></div><h1>Projet reçu, en cours de vérification</h1>
     <p class="muted">Notre équipe le relit (en général en moins de 2 heures) avant de le diffuser aux artisans. Vous serez prévenu.</p>
     <% } else { %>
-    <div class="ico">🎉</div>
+    <div class="ico"><%- ico('party-popper') %></div>
     <h1>Votre projet est en ligne !</h1><% } %>
     <p class="muted">« <%= p.title %> » à <%= p.city %>.</p>
     <div class="card" style="text-align:left;margin:20px 0">

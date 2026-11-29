@@ -12,7 +12,7 @@
     <form method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-accent btn-lg btn-block">Payer <%= eur(ttc) %> avec Stripe</button></form>
     <p class="small muted center">Vous allez être redirigé vers la page de paiement sécurisée Stripe.</p>
   <% } else { %>
-  <div class="test-banner">🧪 Mode test : aucun paiement réel. Carte acceptée : 4242 4242 4242 4242. Carte refusée : 4000 0000 0000 0002.</div>
+  <div class="test-banner"><%- ico('flask-conical') %> Mode test : aucun paiement réel. Carte acceptée : 4242 4242 4242 4242. Carte refusée : 4000 0000 0000 0002.</div>
   <form method="post" class="card">
     <input type="hidden" name="_csrf" value="<%= csrf %>">
     <div class="field"><label for="card">Numéro de carte</label><input type="text" id="card" name="card" inputmode="numeric" autocomplete="cc-number" value="4242 4242 4242 4242" required></div>

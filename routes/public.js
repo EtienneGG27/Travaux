@@ -7,8 +7,16 @@ const { track } = require('../lib/auth');
 router.get('/', (req, res) => {
   const reviews = db.prepare(`SELECT r.*, u.first_name, a.company, a.id artisan_id FROM reviews r JOIN users u ON u.id=r.client_id JOIN users a ON a.id=r.artisan_id
     WHERE r.hidden = 0 ORDER BY r.created_at DESC LIMIT 3`).all();
-  res.render('home', { title: 'Trouvez le bon artisan pour vos travaux', reviews });
+  const stats = {
+    artisans: db.prepare("SELECT COUNT(*) n FROM users WHERE role='artisan' AND suspended=0").get().n,
+    projects: db.prepare('SELECT COUNT(*) n FROM projects').get().n,
+    rating: db.prepare('SELECT ROUND(AVG(rating),1) r FROM reviews WHERE hidden=0').get().r,
+    deps: new Set(db.prepare("SELECT departments FROM users WHERE role='artisan' AND suspended=0").all().flatMap(a => list(a.departments))).size,
+  };
+  const byCat = Object.fromEntries(db.prepare("SELECT category, COUNT(*) n FROM projects WHERE status='open' GROUP BY category").all().map(r => [r.category, r.n]));
+  res.render('home', { title: 'Trouvez le bon artisan pour vos travaux', reviews, stats, byCat });
 });
+router.get('/credits-photos', (req, res) => res.render('photo_credits', { title: 'Crédits photos', PHOTOS: require('../lib/photos').PHOTOS }));
 router.get('/comment-ca-marche', (req, res) => res.render('how', { title: 'Comment ça marche' }));
 router.get('/tarifs', (req, res) => res.render('pricing', { title: 'Tarifs artisans' }));
 router.get('/aides-renovation', (req, res) => res.render('aides', { title: 'Aides à la rénovation', meta: { description: 'MaPrimeRénov’, CEE, éco-PTZ, TVA réduite : les aides pour financer vos travaux de rénovation énergétique.' } }));

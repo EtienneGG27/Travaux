@@ -16,8 +16,8 @@
         <textarea name="reserves" style="min-height:80px" placeholder="Aucune réserve / Joint de la douche à reprendre…"></textarea>
         <button class="btn btn-accent btn-block" style="margin-top:10px">✓ Je réceptionne les travaux</button></form>
     <% } else if (w.status === 'receptionne') { %>
-      <p>✅ Travaux réceptionnés le <%= fmtDate(w.received_at) %>.<% if (w.reserves) { %><br><b>Réserves :</b> <%= w.reserves %><% } %></p>
-      <% if (user.id === w.client_id) { %><a class="btn btn-ghost" href="/client/projet/<%= w.pid %>">⭐ Laisser un avis</a><% } %>
+      <p><%- ico('circle-check') %> Travaux réceptionnés le <%= fmtDate(w.received_at) %>.<% if (w.reserves) { %><br><b>Réserves :</b> <%= w.reserves %><% } %></p>
+      <% if (user.id === w.client_id) { %><a class="btn btn-ghost" href="/client/projet/<%= w.pid %>"><%- ico('star') %> Laisser un avis</a><% } %>
     <% } else { %><p class="small muted">En attente de l'étape suivante.</p><% } %>
   </div>
 
@@ -32,6 +32,6 @@
       <% } %>
     </div>
   <% }) %>
-  <p class="center" style="margin-top:16px"><a href="/messages/<%= w.unlock_id %>">💬 Écrire à <%= user.role === 'artisan' ? w.c_first : w.company %></a></p>
+  <p class="center" style="margin-top:16px"><a href="/messages/<%= w.unlock_id %>"><%- ico('message-square') %> Écrire à <%= user.role === 'artisan' ? w.c_first : w.company %></a></p>
 </div>
 <%- include('partials/foot') %>

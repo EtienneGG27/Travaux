@@ -33,3 +33,34 @@
 22. ✅ **Parrainage** (code et lien de partage) et **fidélité** (3 crédits tous les 50 dépensés).
 23. ✅ **Mesure d'audience interne** sans cookie tiers : visiteurs, pages vues, entonnoir du formulaire étape par étape.
 24. ✅ **16 tests automatisés** et intégration continue GitHub Actions (tests + audit de sécurité des dépendances).
+
+---
+
+# v3 · Refonte de l'interface « atelier »
+
+## Ce qui a été fait
+1. **Nouvelle identité visuelle** : papier chaud, encre, vert sapin et terre cuite ; typographie Archivo (titres élargis) et IBM Plex Mono (étiquettes techniques), hébergées sur le site (aucun appel à Google Fonts).
+2. **Icônes dessinées** (Lucide) à la place de tous les émojis, dans toutes les pages.
+3. **Vraies photos** de métiers et de réalisations (16 photos Unsplash, licence gratuite), créditées sur `/credits-photos`.
+4. **Accueil refait** : accroche manuscrite animée, collage photo avec effet de zoom lent, tampon « 0 € », carte « devis signé », bandeau défilant des métiers, tuiles photo par métier avec le nombre de projets en cours, étapes numérotées, chiffres clés animés, avis, guides illustrés, bandeau artisans photo.
+5. **Effets** : apparitions au défilement, parallaxe légère, survols (zoom photo, flèches), en-tête qui se détache, barres de stats animées. Tout est coupé si le visiteur a demandé « réduire les animations ».
+6. **Pages avec bandeau photo** : comment ça marche (avec FAQ enrichie), tarifs, prix des travaux, aides, annuaire, pages métier par département.
+7. **Connexion et inscription artisan** en écran partagé avec photo.
+8. **Profil artisan public** avec photo de couverture, monogramme et badges.
+9. **Fil des projets (artisan) et tableau de bord (client)** : vignette photo par projet (la photo du client si elle existe, sinon celle du métier).
+10. **Fiche projet** avec photo de couverture.
+11. **En-tête mobile** allégé (plus de débordement horizontal), déconnexion en icône.
+12. **Pied de page** sombre avec grand logotype.
+13. Deux avis de démonstration supplémentaires pour remplir la section avis.
+
+## Propositions pour la suite
+- **Vos propres photos** : remplacer les photos Unsplash par des photos de vrais chantiers des artisans inscrits (plus crédible, et unique).
+- **Galerie de réalisations** sur le profil artisan (avant / après avec curseur).
+- **Logo** dessiné par un graphiste, et déclinaison pour les réseaux sociaux.
+- **Pages métier par ville** (« plombier à Montreuil ») avec photos et prix locaux, pour le référencement.
+- **Simulateur de budget** visuel sur la page d'accueil (surface, gamme, résultat animé).
+- **Carte des artisans** autour de chez soi (Leaflet + OpenStreetMap).
+- **Vidéo courte** en tête de page (artisan au travail), chargée seulement sur Wi-Fi.
+- **Mode sombre** pour l'espace artisan, souvent consulté le soir.
+- **Avis avec photos** du chantier terminé.
+- **Témoignages réels** à la place de la citation illustrative de la page de connexion.

@@ -1,12 +1,13 @@
 <%- include('partials/head') %>
+<section class="page-hero">
+  <div class="media"><%- img(c.slug, { w: 1600, eager: true }).replace('<img ', '<img data-parallax=".06" ') %></div>
+  <div class="container"><a class="kicker" style="text-decoration:none" href="/annuaire">Annuaire · département <%= dep %></a><h1 style="margin-top:14px"><%= c.label %> : artisans du <%= dep %></h1><p><%= artisans.length %> entreprise(s) inscrite(s) · <%= projects %> projet(s) déposé(s) dans ce département.</p></div>
+</section>
 <div class="container page">
-  <a class="small" href="/annuaire">‹ Annuaire</a>
-  <h1 style="margin-top:8px"><%= c.icon %> <%= c.label %> : artisans du <%= dep %></h1>
-  <p class="muted"><%= artisans.length %> entreprise(s) inscrite(s) · <%= projects %> projet(s) déposé(s) dans ce département.</p>
   <div class="grid grid-2">
     <% artisans.forEach(a => { %>
       <a class="card lead-card" href="/artisans/<%= a.id %>">
-        <div class="row"><div class="lead-ico">🧰</div><div style="flex:1"><h3 style="margin:0"><%= a.company %></h3><div class="small muted"><% if (a.rating) { %><span class="stars">★</span> <%= a.rating %> (<%= a.nb_reviews %> avis)<% } else { %>Pas encore d'avis<% } %> · <%= a.base_city || '' %></div></div></div>
+        <div class="row"><div class="avatar"><%= (a.company||'').split(/\s+/).map(w => w[0]).join('').slice(0,2).toUpperCase() %></div><div style="flex:1"><h3 style="margin:0"><%= a.company %></h3><div class="small muted"><% if (a.rating) { %><span class="stars">★</span> <%= a.rating %> (<%= a.nb_reviews %> avis)<% } else { %>Pas encore d'avis<% } %> · <%= a.base_city || '' %></div></div></div>
         <div class="badges" style="margin-top:10px"><%- include('partials/badges', { a }) %></div>
       </a>
     <% }) %>

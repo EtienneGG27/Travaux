@@ -1,7 +1,7 @@
 <%- include('../partials/head') %>
 <div class="container page">
-  <div class="page-head"><h1>Tableau de bord</h1><span class="spacer"></span><% if (s.toModerate) { %><a class="btn btn-accent btn-sm" href="/admin/moderation">⚠️ <%= s.toModerate %> élément(s) à traiter</a><% } %></div>
-  <% if (PAYMENT_MODE === 'simule') { %><div class="test-banner">🧪 Chiffre d'affaires calculé sur des paiements de test.</div><% } %>
+  <div class="page-head"><h1>Tableau de bord</h1><span class="spacer"></span><% if (s.toModerate) { %><a class="btn btn-accent btn-sm" href="/admin/moderation"><%- ico('triangle-alert') %> <%= s.toModerate %> élément(s) à traiter</a><% } %></div>
+  <% if (PAYMENT_MODE === 'simule') { %><div class="test-banner"><%- ico('flask-conical') %> Chiffre d'affaires calculé sur des paiements de test.</div><% } %>
   <div class="grid grid-4" style="margin-bottom:20px">
     <div class="kpi"><b><%= s.clients %></b><span>particuliers</span></div>
     <div class="kpi"><b><%= s.artisans %></b><span>artisans · <%= s.subscribers %> abonnés</span></div>
@@ -28,7 +28,7 @@
   <h2 style="margin-top:24px">Derniers projets</h2>
   <div class="card table-wrap"><table>
     <tr><th>Projet</th><th>Client</th><th>Lieu</th><th>Contacts</th><th>Statut</th></tr>
-    <% projects.forEach(p => { %><tr><td><%= cat(p.category).icon %> <%= p.title %><div class="small muted"><%= ago(p.created_at) %><%= !p.published ? ' · tél. non vérifié' : '' %><%= p.moderation !== 'ok' ? ` · modération : ${p.moderation}` : '' %></div></td><td><%= p.first_name %> <%= p.last_name %></td><td><%= p.postal_code %> <%= p.city %></td><td><%= p.unlocks %>/<%= p.exclusive ? 1 : MAX_UNLOCKS %></td>
+    <% projects.forEach(p => { %><tr><td><%- ico(p.category) %> <%= p.title %><div class="small muted"><%= ago(p.created_at) %><%= !p.published ? ' · tél. non vérifié' : '' %><%= p.moderation !== 'ok' ? ` · modération : ${p.moderation}` : '' %></div></td><td><%= p.first_name %> <%= p.last_name %></td><td><%= p.postal_code %> <%= p.city %></td><td><%= p.unlocks %>/<%= p.exclusive ? 1 : MAX_UNLOCKS %></td>
       <td><form method="post" action="/admin/projet/<%= p.id %>/statut"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="<%= p.status==='open'?'closed':'open' %>"><button class="btn btn-ghost btn-sm"><%= p.status==='open' ? 'Ouvert · fermer' : 'Fermé · rouvrir' %></button></form></td></tr><% }) %>
   </table></div>
   <h2 style="margin-top:24px">Dernières transactions</h2>

@@ -37,3 +37,9 @@ Carte de test : 4242 4242 4242 4242 (acceptée), 4000 0000 0000 0002 (refusée).
 - Envoi réel d'e-mails et SMS : remplacer `sendEmail` / `sendSms` dans `lib/notify.js` (ex. Brevo, Twilio).
 - Stripe : `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, webhook sur `/stripe/webhook`.
 - Pages légales : compléter les passages surlignés et faire relire.
+
+
+## Crédits
+- Photos : [Unsplash](https://unsplash.com/license), liste et auteurs sur la page `/credits-photos` (fichier `lib/photos.js`). Elles sont chargées depuis le CDN d'Unsplash.
+- Icônes : [Lucide](https://lucide.dev) (ISC), intégrées dans `lib/icons.js`.
+- Polices : Archivo et IBM Plex Mono (SIL Open Font License), dans `public/fonts/`.

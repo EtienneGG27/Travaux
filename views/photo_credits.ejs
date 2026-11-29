@@ -1,0 +1,15 @@
+<%- include('partials/head') %>
+<div class="container page narrow">
+  <span class="kicker">Mentions</span>
+  <h1 style="margin-top:12px">Crédits photos</h1>
+  <p class="muted">Les photos du site proviennent d'Unsplash et sont utilisées sous la <a href="https://unsplash.com/license" rel="noopener">licence Unsplash</a> (usage gratuit, y compris commercial). Merci aux photographes. Les icônes sont issues de <a href="https://lucide.dev" rel="noopener">Lucide</a> (licence ISC).</p>
+  <div class="grid grid-2" style="margin-top:24px">
+    <% Object.entries(PHOTOS).forEach(([k, p]) => { %>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="aspect-ratio:16/10;background:var(--sunk)"><%- img(k, { w: 640, ratio: 16/10, sizes: '(min-width: 640px) 50vw, 100vw' }).replace('class=""', 'style="width:100%;height:100%;object-fit:cover;display:block"') %></div>
+        <div style="padding:14px 16px"><div class="small"><%= p.alt %></div><div class="small muted" style="margin-top:4px">Photo : <a href="https://unsplash.com/@<%= p.user %>" rel="noopener"><%= p.by %></a> · <a href="https://unsplash.com/photos/<%= p.id %>" rel="noopener">voir sur Unsplash</a></div></div>
+      </div>
+    <% }) %>
+  </div>
+</div>
+<%- include('partials/foot') %>

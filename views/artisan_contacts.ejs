@@ -1,7 +1,7 @@
 <%- include('partials/head') %>
 <div class="container page">
   <h1>Mes contacts</h1>
-  <% if (!leads.length) { %><div class="card empty"><div class="ico">📞</div><p class="muted">Vous n'avez encore débloqué aucun contact.</p><a class="btn btn-primary" href="/artisan">Voir les projets</a></div><% } %>
+  <% if (!leads.length) { %><div class="card empty"><div class="ico"><%- ico('phone') %></div><p class="muted">Vous n'avez encore débloqué aucun contact.</p><a class="btn btn-primary" href="/artisan">Voir les projets</a></div><% } %>
   <% const groups = LEAD_STATUSES.map(s => ({ ...s, items: leads.filter(l => l.status === s.slug && l.report_status !== 'rembourse') })).filter(g => g.items.length);
      const refunded = leads.filter(l => l.report_status === 'rembourse'); %>
   <% groups.forEach(g => { %>
@@ -9,17 +9,17 @@
     <div class="grid grid-2">
     <% g.items.forEach(l => { %>
       <div class="card">
-        <div class="row"><div class="lead-ico"><%= cat(l.category).icon %></div><div style="flex:1;min-width:0"><h3 style="margin:0"><a href="/artisan/projet/<%= l.project_id %>"><%= l.title %></a></h3><div class="small muted"><%= l.first_name %> <%= l.last_name %> · <%= l.city %> · <%= ago(l.created_at) %><%= l.exclusive ? ' · ⭐ exclusif' : '' %></div></div></div>
+        <div class="row"><div class="lead-ico"><%- ico(l.category) %></div><div style="flex:1;min-width:0"><h3 style="margin:0"><a href="/artisan/projet/<%= l.project_id %>"><%= l.title %></a></h3><div class="small muted"><%= l.first_name %> <%= l.last_name %> · <%= l.city %> · <%= ago(l.created_at) %><%= l.exclusive ? ' · exclusif' : '' %></div></div></div>
         <div class="row" style="margin-top:12px">
-          <a class="btn btn-primary btn-sm" href="tel:<%= (l.phone||'').replace(/\s/g,'') %>">📞 Appeler</a>
-          <a class="btn btn-ghost btn-sm" href="/messages/<%= l.id %>">💬<% if (l.unread) { %> <%= l.unread %><% } %></a>
-          <a class="btn btn-ghost btn-sm" href="/devis/nouveau/<%= l.id %>">📄 Devis</a>
+          <a class="btn btn-primary btn-sm" href="tel:<%= (l.phone||'').replace(/\s/g,'') %>"><%- ico('phone') %> Appeler</a>
+          <a class="btn btn-ghost btn-sm" href="/messages/<%= l.id %>"><%- ico('message-square') %><% if (l.unread) { %> <%= l.unread %><% } %></a>
+          <a class="btn btn-ghost btn-sm" href="/devis/nouveau/<%= l.id %>"><%- ico('file-text') %> Devis</a>
           <span class="spacer"></span>
           <form method="post" action="/artisan/contacts/<%= l.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="note" value="<%= l.note || '' %>">
             <select name="status" onchange="this.form.submit()" aria-label="Statut" style="min-height:36px;padding:4px 10px;font-size:.9rem;width:auto"><% LEAD_STATUSES.forEach(s => { %><option value="<%= s.slug %>" <%= l.status===s.slug?'selected':'' %>><%= s.label %></option><% }) %></select>
           </form>
         </div>
-        <% if (l.note) { %><p class="small muted" style="margin:10px 0 0">📝 <%= l.note %></p><% } %>
+        <% if (l.note) { %><p class="small muted" style="margin:10px 0 0"><%- ico('notebook-pen') %> <%= l.note %></p><% } %>
         <% if (l.report_status === 'en_attente') { %><p class="small" style="margin:10px 0 0"><span class="badge badge-warn">Remboursement demandé</span></p><% } %>
       </div>
     <% }) %>
