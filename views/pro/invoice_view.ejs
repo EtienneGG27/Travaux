@@ -1,0 +1,30 @@
+<%- include('../partials/head') %>
+<div class="container page" style="max-width:860px">
+  <div class="row no-print" style="margin-bottom:12px"><a href="/pro/factures" class="small">‹ Mes factures</a><span class="spacer"></span>
+    <a class="btn btn-ghost btn-sm" href="/pro/factures/<%= inv.id %>/factur-x.xml"><%- ico('download') %> XML Factur-X (CII)</a>
+    <button class="btn btn-ghost btn-sm" onclick="print()"><%- ico('printer') %> PDF</button></div>
+  <% if (missing.length) { %><div class="alert alert-error no-print">Mentions à compléter : <%= missing.join(' · ') %>. <a href="/artisan/dossier?etape=1">Mes informations</a> · <a href="/pro/clients">Clients</a></div><% } %>
+  <div class="card no-print" style="margin-bottom:14px"><div class="row" style="gap:8px">
+    <% [['envoyer', 'Envoyer au client', 'btn-primary'], ['payee', 'Marquer payée', 'btn-ghost'], ['transmettre', 'Transmettre à ma plateforme agréée', 'btn-ghost']].forEach(([a, l, c]) => { %>
+      <% if (!(a === 'payee' && inv.status === 'payee')) { %><form method="post" action="/pro/factures/<%= inv.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="<%= a %>"><button class="btn <%= c %> btn-sm"><%= l %></button></form><% } %>
+    <% }) %>
+    <span class="small muted">État : <%= inv.status === 'payee' ? 'payée' : 'à encaisser' %> · plateforme : <%= { non_transmise: 'non transmise', a_transmettre: 'à transmettre', transmise: 'transmise' }[inv.transmission] %></span></div></div>
+  <div class="card doc">
+    <div class="row" style="align-items:flex-start">
+      <div><h2 style="margin:0"><%= seller.siret_name || seller.company %></h2><div class="small muted"><%= seller.company_address || [seller.base_postal_code, seller.base_city].filter(Boolean).join(' ') %><br>SIRET <%= seller.siret %><%= seller.vat_number ? ` · TVA ${seller.vat_number}` : '' %><% if (seller.legal_form) { %> · forme juridique (code) <%= seller.legal_form %><% } %></div></div>
+      <span class="spacer"></span>
+      <div style="text-align:right"><h1 style="font-size:1.4rem;margin:0"><%= inv.kind === 'acompte' ? "Facture d'acompte" : 'Facture' %></h1><b><%= inv.number %></b><div class="small muted">émise le <%= fmtDate(inv.issued_on) %><%= quote ? ` · devis ${quote.number}` : '' %></div></div>
+    </div>
+    <p style="margin:16px 0"><b>Client :</b> <%= buyer.name %><%= buyer.address ? `, ${buyer.address}` : '' %><%= buyer.siren ? ` · SIREN ${buyer.siren}` : '' %></p>
+    <div class="table-wrap"><table><tr><th>Désignation</th><th>Qté</th><th>PU HT</th><th>TVA</th><th style="text-align:right">Total HT</th></tr>
+      <% inv.lines.forEach(l => { %><tr><td><%= l.label %></td><td><%= String(l.qty).replace('.', ',') %> <%= l.unit %></td><td><%= eur(l.price) %></td><td><%= String(l.vat).replace('.', ',') %> %</td><td style="text-align:right"><%= eur(l.qty * l.price) %></td></tr><% }) %></table></div>
+    <table class="totals" style="margin-top:12px"><tr><td>Total HT</td><td style="text-align:right"><%= eur(inv.total_ht) %></td></tr><tr><td>TVA</td><td style="text-align:right"><%= eur(inv.total_vat) %></td></tr><tr><td><b>Net à payer TTC</b></td><td style="text-align:right"><b><%= eur(inv.total_ttc) %></b></td></tr></table>
+    <dl class="facts small" style="margin-top:14px">
+      <dt>Échéance</dt><dd><%= fmtDate(inv.due_on) %></dd>
+      <dt>Opération</dt><dd><%= inv.operation === 'services' ? 'Prestation de services' : inv.operation === 'biens' ? 'Livraison de biens' : 'Mixte' %><%= inv.vat_on_debits ? ' · TVA sur les débits' : ' · TVA sur les encaissements' %></dd>
+      <% if (seller.iban) { %><dt>IBAN</dt><dd class="mono"><%= seller.iban %></dd><% } %>
+    </dl>
+    <p class="small muted" style="margin-top:10px">Pénalités de retard : 3 fois le taux d'intérêt légal. Indemnité forfaitaire pour frais de recouvrement (clients professionnels) : 40 €. Pas d'escompte pour paiement anticipé. Assurance décennale : voir attestation jointe au devis.</p>
+  </div>
+</div>
+<%- include('../partials/foot') %>

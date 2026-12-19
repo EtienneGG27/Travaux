@@ -10,6 +10,7 @@
     <% msgs.forEach(m => { %><div class="bubble <%= m.sender_id === user.id ? 'me' : 'them' %>"><%= m.body %><time><%= ago(m.created_at) %><%= m.sender_id === user.id && m.read ? ' · lu' : '' %></time></div><% }) %>
     <span id="bas"></span>
   </div>
+  <% if (user.id === t.artisan_id) { %><div class="row composer-tools" style="gap:8px;margin-bottom:8px"><select id="tpl" style="width:auto;min-height:36px"><option value="">Modèle de réponse…</option><% templates.forEach(x => { %><option value="<%= x.body.replace(/"/g,'&quot;') %>"><%= x.name %></option><% }) %></select><button type="button" class="btn btn-ghost btn-sm" id="suggest" data-url="/messages/<%= t.id %>/suggestion"><%- ico('sparkles') %> Suggérer une réponse</button><span class="small muted" id="suggestMsg"></span></div><% } %>
   <form method="post" class="composer"><input type="hidden" name="_csrf" value="<%= csrf %>">
     <label class="visually-hidden" for="body">Message</label><textarea id="body" name="body" required maxlength="2000" placeholder="Votre message…"></textarea>
     <button class="btn btn-primary" aria-label="Envoyer"><%- ico('send') %></button>

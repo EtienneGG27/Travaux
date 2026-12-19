@@ -1,0 +1,31 @@
+<%- include('partials/head') %>
+<div class="container page">
+  <div class="page-head"><div><span class="kicker"><%- ico('layout-grid') %> Maquette</span><h1>Plan 2D de ma pièce</h1></div></div>
+  <p class="muted narrow" style="margin-left:0">Indiquez les dimensions, placez les équipements, ou laissez l'assistant proposer un aménagement. Joignez le plan à votre projet pour que les artisans visualisent ce que vous voulez.</p>
+  <div id="planner" class="planner">
+    <div class="card planner-tools">
+      <div class="field"><label>Pièce</label><select name="room"><% ['Salle de bains', 'Cuisine', 'Chambre', 'Séjour', 'Buanderie', 'Bureau'].forEach(r => { %><option><%= r %></option><% }) %></select></div>
+      <div class="two-col"><div class="field"><label>Largeur (cm)</label><input type="number" name="width" value="300" min="100" max="2000" step="10"></div><div class="field"><label>Longueur (cm)</label><input type="number" name="length" value="250" min="100" max="2000" step="10"></div></div>
+      <div class="field"><label>Ajouter un élément</label><div class="row" style="gap:6px"><select id="elType" style="flex:1"><% Object.entries(FURNITURE).forEach(([k, f]) => { %><option value="<%= k %>"><%= f.label %></option><% }) %></select><button type="button" class="btn btn-ghost btn-sm" id="addEl"><%- ico('plus') %></button></div></div>
+      <div class="row" style="gap:6px"><button type="button" class="btn btn-ghost btn-sm" id="rotEl">Pivoter</button><button type="button" class="btn btn-ghost btn-sm" id="delEl">Supprimer</button><button type="button" class="btn-link small" id="clearEl">Tout effacer</button></div>
+      <hr>
+      <b><%- ico('sparkles') %> Proposer un aménagement</b>
+      <div class="chips" style="margin-top:8px"><% ['douche','baignoire','vasque','double_vasque','wc','seche_serviettes','evier','plaque','frigo','ilot','meuble_bas','lave_linge','lit','armoire','bureau','canape','table','fenetre'].forEach(k => { %><label class="choice"><input type="checkbox" name="wish" value="<%= k %>"><span><%= FURNITURE[k].label %></span></label><% }) %></div>
+      <div class="field" style="margin-top:8px"><label class="small">Vos envies <span class="muted">(facultatif)</span></label><input type="text" name="wishes" placeholder="Ex. : douche près de la fenêtre"></div>
+      <button type="button" class="btn btn-primary btn-block" id="suggest">Proposer</button>
+      <div id="planNotes" class="small" style="margin-top:8px"></div>
+    </div>
+    <div class="card planner-canvas">
+      <svg id="planSvg" role="img" aria-label="Plan de la pièce"></svg>
+      <div class="row" style="margin-top:10px"><span class="small muted">Glissez les éléments pour les déplacer (pas de 5 cm).</span><span class="spacer"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="png"><%- ico('download') %> Image</button>
+        <% if (project) { %><button type="button" class="btn btn-accent btn-sm" id="savePlan" data-url="/client/projet/<%= project.id %>/plan">Joindre au projet « <%= project.title %> »</button>
+        <% } else if (user && user.role === 'client') { %><span class="small muted">Ouvrez cet outil depuis un de vos projets pour l'y joindre.</span>
+        <% } else { %><a class="btn btn-accent btn-sm" href="/projet/nouveau">Déposer mon projet</a><% } %>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" id="furniture"><%- JSON.stringify(FURNITURE) %></script>
+  <script type="application/json" id="savedLayout"><%- JSON.stringify(layout).replace(/</g, '\\u003c') %></script>
+</div>
+<%- include('partials/foot') %>

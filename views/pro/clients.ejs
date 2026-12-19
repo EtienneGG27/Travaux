@@ -1,0 +1,11 @@
+<%- include('../partials/head') %>
+<div class="container page">
+  <div class="page-head"><h1>Mes clients</h1></div>
+  <%- include('_nav') %>
+  <form method="post" class="row" style="margin-bottom:14px"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-ghost btn-sm" name="import" value="1"><%- ico('download') %> Importer mes contacts Batimatch</button></form>
+  <div class="table-wrap card" style="padding:0"><table><tr><th>Nom</th><th>E-mail</th><th>Téléphone</th><th>Adresse</th><th>Devis</th></tr>
+    <% clients.forEach(c => { %><tr><td><%= c.name %><%= c.is_company ? ' (pro)' : '' %></td><td><%= c.email || '—' %></td><td><%= c.phone || '—' %></td><td class="small"><%= c.address || '—' %></td><td><%= c.quotes %></td></tr><% }) %>
+    <% if (!clients.length) { %><tr><td colspan="5" class="muted">Aucun client pour l'instant.</td></tr><% } %></table></div>
+  <%- include('_client_form', { back: '' }) %>
+</div>
+<%- include('../partials/foot') %>

@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
-<link rel="stylesheet" href="/style.css?v=3">
+<link rel="stylesheet" href="/style.css?v=5">
 <script>document.documentElement.classList.replace('no-js','js')</script>
 </head>
 <body class="<%= user && user.role !== 'admin' ? 'has-tabbar' : '' %>" data-csrf="<%= csrf %>">
@@ -27,7 +27,7 @@
     <nav class="nav" aria-label="Navigation principale">
       <% if (!user) { %>
         <a href="/comment-ca-marche" class="<%= path==='/comment-ca-marche'?'active':'' %>">Comment ça marche</a>
-        <a href="/prix-travaux" class="<%= path==='/prix-travaux'?'active':'' %>">Prix</a>
+        <a href="/estimer" class="<%= path==='/estimer'||path==='/prix-travaux'?'active':'' %>">Estimer mes travaux</a>
         <a href="/aides-renovation" class="<%= path==='/aides-renovation'?'active':'' %>">Aides</a>
         <a href="/tarifs" class="<%= path==='/tarifs'?'active':'' %>">Espace pro</a>
         <a href="/connexion">Connexion</a>
@@ -43,15 +43,18 @@
         <a href="/artisan" class="<%= path==='/artisan'||path.startsWith('/artisan/projet')?'active':'' %>">Projets</a>
         <a href="/artisan/contacts" class="<%= path==='/artisan/contacts'||path.startsWith('/devis')||path.startsWith('/chantier')?'active':'' %>">Contacts</a>
         <a href="/messages" class="<%= path.startsWith('/messages')?'active':'' %>">Messages</a>
-        <a href="/artisan/stats" class="<%= path==='/artisan/stats'?'active':'' %>">Stats</a>
-        <a href="/artisan/profil" class="<%= path==='/artisan/profil'?'active':'' %>">Profil</a>
+        <a href="/pro" class="<%= path.startsWith('/pro')?'active':'' %>">Atelier pro</a>
+        <a href="/artisan/dossier" class="<%= path==='/artisan/dossier'||path==='/artisan/profil'||path==='/artisan/stats'?'active':'' %>">Mon dossier</a>
         <a href="/notifications" class="bell" aria-label="Notifications"><%- ico('bell') %><% if (unread) { %><span class="dot-count" data-unread><%= unread %></span><% } %></a>
         <a class="credit-pill" href="/artisan/credits"><%- ico('coins') %> <%= user.credits %> crédits</a>
         <form method="post" action="/deconnexion"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-link" style="padding:8px 10px;text-decoration:none" aria-label="Déconnexion" title="Déconnexion"><%- ico('log-out') %></button></form>
       <% } else { %>
         <a href="/admin" class="<%= path==='/admin'?'active':'' %>">Tableau de bord</a>
         <a href="/admin/moderation" class="<%= path==='/admin/moderation'?'active':'' %>">Modération</a>
+        <a href="/admin/verifications" class="<%= path==='/admin/verifications'?'active':'' %>">Justificatifs</a>
         <a href="/admin/artisans" class="<%= path==='/admin/artisans'?'active':'' %>">Artisans</a>
+        <a href="/admin/tarification" class="<%= path==='/admin/tarification'?'active':'' %>">Tarifs & IA</a>
+        <a href="/admin/acquisition" class="<%= path==='/admin/acquisition'?'active':'' %>">Acquisition</a>
         <a href="/admin/clients" class="<%= path==='/admin/clients'?'active':'' %>">Particuliers</a>
         <a href="/admin/envois" class="<%= path==='/admin/envois'?'active':'' %>">Envois</a>
         <form method="post" action="/deconnexion"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-link" style="padding:8px 10px;text-decoration:none" aria-label="Déconnexion" title="Déconnexion"><%- ico('log-out') %></button></form>
@@ -59,7 +62,7 @@
     </nav>
     <% if (user && user.role !== 'admin') { %><a class="bell mobile-only" href="/notifications" aria-label="Notifications"><%- ico('bell') %><% if (unread) { %><span class="dot-count" data-unread><%= unread %></span><% } %></a><% } %>
     <% if (user && user.role === 'artisan') { %><a class="credit-pill mobile-only" href="/artisan/credits" style="display:inline-flex"><%- ico('coins') %> <%= user.credits %></a><% } %>
-    <% if (user && user.role === 'admin') { %><details class="mobile-only admin-menu"><summary class="btn btn-ghost btn-sm">Menu</summary><div class="card"><a href="/admin">Tableau de bord</a><a href="/admin/moderation">Modération</a><a href="/admin/artisans">Artisans</a><a href="/admin/clients">Particuliers</a><a href="/admin/envois">Envois</a></div></details><% } %>
+    <% if (user && user.role === 'admin') { %><details class="mobile-only admin-menu"><summary class="btn btn-ghost btn-sm">Menu</summary><div class="card"><a href="/admin">Tableau de bord</a><a href="/admin/moderation">Modération</a><a href="/admin/verifications">Justificatifs</a><a href="/admin/tarification">Tarifs & IA</a><a href="/admin/acquisition">Acquisition</a><a href="/admin/artisans">Artisans</a><a href="/admin/clients">Particuliers</a><a href="/admin/envois">Envois</a></div></details><% } %>
     <% if (!user) { %><a class="bell mobile-only" href="/connexion" aria-label="Connexion"><%- ico('user') %></a><a class="btn btn-accent btn-sm mobile-only" href="/projet/nouveau"><%- ico('plus') %> Projet</a><% } %>
   </div>
 </header>

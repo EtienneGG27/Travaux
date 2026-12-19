@@ -11,6 +11,7 @@
         <h1 style="margin-top:10px;font-size:1.5rem"><%= p.title %></h1>
         <p style="white-space:pre-line"><%= p.description %></p>
         <% if (photos.length) { %><div class="photos"><% photos.forEach(f => { %><a href="/uploads/photos/<%= f %>" target="_blank"><img src="/uploads/photos/<%= f %>" alt="Photo du chantier" loading="lazy"></a><% }) %></div><% } %>
+        <%- include('partials/project_extras', { p, owner: true }) %>
         <dl class="facts"><dt>Lieu</dt><dd><%= p.postal_code %> <%= p.city %></dd><dt>Budget</dt><dd><%= lbl(BUDGETS, p.budget) %></dd><dt>Délai</dt><dd><%= lbl(DELAIS, p.delai) %></dd><% if (p.property) { %><dt>Bien</dt><dd><%= p.property %></dd><% } %><dt>Publié</dt><dd><%= ago(p.created_at) %> · vu <%= p.views %> fois</dd></dl>
       </div>
 

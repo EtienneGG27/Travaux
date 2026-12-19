@@ -1,0 +1,158 @@
+<%- include('partials/head') %>
+<%
+  const ST = { en_attente: ['badge-warn', 'En vérification'], validee: ['badge-ok', 'Vérifié'], refusee: ['badge-urgent', 'Refusé'], expiree: ['badge-urgent', 'Expiré'] };
+  const status = d => d ? `<span class="badge ${ST[d.status][0]}">${ST[d.status][1]}</span>` : '<span class="badge">À fournir</span>';
+  const checkList = list => (list || []).map(c => `<li class="${c.ok === true ? 'pos' : c.ok === false ? 'neg' : ''}">${c.ok === true ? '✓' : c.ok === false ? '✗' : '•'} ${c.text.replace(/</g,'&lt;')}${c.link ? ` <a href="${c.link}" target="_blank" rel="noopener">vérifier</a>` : ''}</li>`).join('');
+  const docBlock = (kind) => { const K = KINDS[kind]; const d = p.docs[kind]; return { K, d }; };
+%>
+<div class="container page">
+  <div class="page-head"><div><span class="kicker">Inscription artisan</span><h1>Mon dossier de confiance</h1></div><span class="spacer"></span><a class="btn btn-ghost btn-sm" href="/artisans/<%= user.id %>">Voir ma page publique</a></div>
+
+  <% if (welcome) { %><div class="alert alert-success">Bienvenue ! Complétez votre dossier : les particuliers choisissent en priorité les artisans au dossier vérifié, et vos réalisations rendent votre profil 3 fois plus consulté.</div><% } %>
+
+  <div class="dossier">
+    <aside class="card dossier-side">
+      <div class="score"><div class="ring" style="--p:<%= p.score %>"><b><%= p.score %>%</b></div><div><b><%= p.complete ? 'Dossier vérifié' : 'Dossier à compléter' %></b><div class="small muted"><%= p.complete ? 'Badge affiché sur votre profil.' : 'Kbis, décennale et URSSAF validés = badge « Dossier vérifié ».' %></div></div></div>
+      <ul class="checklist">
+        <% p.steps.forEach(s => { %><li class="<%= s.done ? 'done' : '' %>"><a href="<%= s.link %>"><%= s.done ? '✓' : '○' %> <%= s.label %><%= s.optional ? ' (facultatif)' : '' %></a></li><% }) %>
+      </ul>
+    </aside>
+
+    <div>
+      <nav class="stepper-tabs" aria-label="Étapes">
+        <% STEPS.forEach(s => { %><a href="/artisan/dossier?etape=<%= s.n %>" class="<%= step === s.n ? 'active' : '' %>"><span><%= s.n %></span><%= s.label %></a><% }) %>
+      </nav>
+
+      <% if (step === 1) { %>
+      <section class="card" id="entreprise">
+        <h2>Votre entreprise</h2>
+        <p class="muted small">Ces informations viennent du répertoire de l'INSEE (API publique Recherche d'entreprises) à partir de votre SIRET. Elles ne sont pas modifiables à la main.</p>
+        <dl class="facts">
+          <dt>Raison sociale</dt><dd><%= user.siret_name || user.company %></dd>
+          <dt>SIRET</dt><dd><%= user.siret %> · <%= { verifie: '✓ vérifié', echec: '✗ refusé', non_verifie: 'en cours de vérification' }[user.siret_status] %></dd>
+          <% if (user.legal_form) { %><dt>Forme juridique</dt><dd>Code <%= user.legal_form %></dd><% } %>
+          <% if (user.naf) { %><dt>Activité (NAF)</dt><dd><%= user.naf %><%= /^4[123]\./.test(user.naf) ? ' · bâtiment ✓' : ' · hors bâtiment' %></dd><% } %>
+          <% if (user.company_created) { %><dt>Création</dt><dd><%= fmtDate(user.company_created) %></dd><% } %>
+          <% if (user.directors) { %><dt>Dirigeant(s)</dt><dd><%= JSON.parse(user.directors).join(', ') || '—' %></dd><% } %>
+        </dl>
+        <form method="post" action="/artisan/dossier/entreprise" style="margin-top:18px">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <div class="two-col">
+            <div class="field"><label for="years_experience">Années d'expérience dans le métier</label><input type="number" id="years_experience" name="years_experience" min="0" max="60" value="<%= user.years_experience ?? '' %>"></div>
+            <div class="field"><label for="employees">Effectif</label><select id="employees" name="employees"><% ['', 'Seul', '1 à 2 salariés', '3 à 9 salariés', '10 salariés et plus'].forEach(e => { %><option <%= user.employees === e ? 'selected' : '' %>><%= e %></option><% }) %></select></div>
+          </div>
+          <div class="field"><label for="company_address">Adresse du siège</label><input type="text" id="company_address" name="company_address" value="<%= user.company_address || '' %>" placeholder="Complétée par l'INSEE"></div>
+          <div class="two-col">
+            <div class="field"><label for="vat_number">N° de TVA intracommunautaire <span class="muted small">(facultatif)</span></label><input type="text" id="vat_number" name="vat_number" value="<%= user.vat_number || '' %>"></div>
+            <div class="field"><label for="iban">IBAN pour vos factures <span class="muted small">(facultatif)</span></label><input type="text" id="iban" name="iban" value="<%= user.iban || '' %>" autocomplete="off"></div>
+          </div>
+          <div class="field"><label for="website">Site web ou page Facebook / Instagram <span class="muted small">(facultatif)</span></label><input type="url" id="website" name="website" value="<%= user.website || '' %>" placeholder="https://"></div>
+          <div class="row"><button class="btn btn-primary">Enregistrer</button><button class="btn btn-ghost" name="refresh" value="1"><%- ico('refresh-cw') %> Actualiser depuis l'INSEE et l'annuaire RGE</button><span class="spacer"></span><a class="btn btn-accent" href="/artisan/dossier?etape=2">Étape suivante <%- ico('arrow-right','i-go') %></a></div>
+        </form>
+        <% if (rge) { %><div class="alert alert-info" style="margin-top:14px"><b>Annuaire RGE de l'ADEME :</b>
+          <% if (rge.error) { %> service injoignable pour le moment.<% } else if (!rge.list.length) { %> aucune qualification RGE trouvée pour votre SIRET.<% } else { %><ul><% rge.list.forEach(r => { %><li><%= r.qualification %><%= r.organisme ? ` · ${r.organisme}` : '' %><%= r.fin ? ` · jusqu'au ${fmtDate(r.fin)}` : '' %></li><% }) %></ul>Ajoutez le certificat correspondant à l'étape 3.<% } %></div><% } %>
+      </section>
+      <% } %>
+
+      <% if (step === 2) { %>
+        <p class="muted">Formats acceptés : PDF, JPG, PNG (5 Mo maximum). Vos documents restent privés : seuls vous et l'équipe de vérification y avez accès. Les particuliers voient uniquement les badges et les dates de validité.</p>
+        <% ['kbis', 'decennale', 'urssaf', 'rcpro'].forEach(kind => { const { K, d } = docBlock(kind); %>
+        <section class="card doc-card" id="<%= kind %>">
+          <div class="row"><h2 style="margin:0;flex:1"><%= K.label %><%= K.required ? '' : ' (facultatif)' %></h2><%- status(d) %></div>
+          <p class="small muted" style="margin:6px 0 12px"><%= K.hint %></p>
+          <% if (d) { %>
+            <div class="doc-current">
+              <div class="small"><b>Document actuel</b> · envoyé <%= ago(d.created_at) %><%= d.issuer ? ` · ${d.issuer}` : '' %><%= d.number && kind !== 'urssaf' ? ` · n° ${d.number}` : '' %><%= d.valid_until ? ` · valable jusqu'au ${fmtDate(d.valid_until)}` : '' %> · <a href="/dossier/fichier/<%= d.id %>" target="_blank">ouvrir</a></div>
+              <% if (kind === 'decennale' && d.meta.activities?.length) { %><div class="small">Activités couvertes : <%= d.meta.activities.map(a => cat(a).label).join(', ') %></div><% } %>
+              <% if (d.check_note) { %><div class="small neg">Motif : <%= d.check_note %></div><% } %>
+              <% if (d.meta.ai_warning) { %><div class="small neg"><%= d.meta.ai_warning %></div><% } %>
+              <ul class="auto-checks"><%- checkList(checks[kind]) %></ul>
+            </div>
+          <% } %>
+          <details <%= !d || ['refusee','expiree'].includes(d.status) ? 'open' : '' %>>
+            <summary class="btn btn-ghost btn-sm"><%= d ? 'Envoyer une nouvelle version' : 'Ajouter le document' %></summary>
+            <form method="post" action="/artisan/dossier/document/<%= kind %>?_csrf=<%= csrf %>" enctype="multipart/form-data" style="margin-top:12px">
+              <label class="drop"><input type="file" name="file" accept="application/pdf,image/jpeg,image/png" required data-filename><%- ico('paperclip') %> <span>Choisir le fichier</span><div class="hint"><%= locals.AI_ON ? "Les champs vides seront complétés automatiquement par lecture du document." : '' %></div></label>
+              <div class="two-col" style="margin-top:10px">
+                <% if (K.needs.includes('issuer')) { %><div class="field"><label>Assureur</label><input type="text" name="issuer" placeholder="Ex. : SMABTP, MAAF Pro, AXA…"></div><% } %>
+                <% if (kind === 'decennale') { %><div class="field"><label>N° de police</label><input type="text" name="number"></div><% } %>
+                <% if (kind === 'urssaf') { %><div class="field"><label>Code de sécurité</label><input type="text" name="number" maxlength="20" placeholder="15 caractères, sur l'attestation" style="text-transform:uppercase"></div><% } %>
+                <% if (K.needs.includes('issued_on')) { %><div class="field"><label>Date d'émission</label><input type="date" name="issued_on"></div><% } %>
+                <% if (K.needs.includes('expires_on')) { %><div class="field"><label>Fin de validité</label><input type="date" name="expires_on"></div><% } %>
+                <% if (kind === 'decennale') { %><div class="field"><label>Nom de l'assuré sur l'attestation</label><input type="text" name="insured_name" value="<%= user.siret_name || user.company %>"></div><% } %>
+              </div>
+              <% if (kind === 'decennale') { %>
+                <div class="field"><label>Activités couvertes par l'attestation</label><div class="chips"><% CATEGORIES.forEach(c => { %><label class="choice"><input type="checkbox" name="activities" value="<%= c.slug %>" <%= (user.trades||'').split(',').includes(c.slug) ? 'checked' : '' %>><span><%= c.label %></span></label><% }) %></div><div class="hint">Cochez uniquement les activités écrites sur l'attestation : les particuliers ne verront le badge que pour ces métiers.</div></div>
+              <% } %>
+              <% if (kind === 'urssaf') { %><p class="small muted">Le code de sécurité permet de vérifier l'authenticité de l'attestation auprès de l'URSSAF<%= locals.URSSAF_API ? ' (vérification automatique)' : '' %>.</p><% } %>
+              <button class="btn btn-primary">Envoyer pour vérification</button>
+            </form>
+          </details>
+        </section>
+        <% }) %>
+        <div class="row" style="margin-top:14px"><a class="btn btn-ghost" href="/artisan/dossier?etape=1">Retour</a><span class="spacer"></span><a class="btn btn-accent" href="/artisan/dossier?etape=3">Étape suivante <%- ico('arrow-right','i-go') %></a></div>
+      <% } %>
+
+      <% if (step === 3) { %>
+      <section class="card" id="certifications">
+        <h2>Certifications et qualifications</h2>
+        <p class="muted small">RGE (indispensable pour que vos clients touchent MaPrimeRénov’ et les CEE), Qualibat, Qualifelec, Handibat… Les certificats RGE sont rapprochés automatiquement de l'annuaire officiel de l'ADEME.</p>
+        <% if (!p.docs.certifications.length) { %><p class="muted">Aucune certification pour l'instant.</p><% } %>
+        <% p.docs.certifications.forEach(c => { %>
+          <div class="doc-current"><div class="row"><b style="flex:1"><%= c.meta.name || c.issuer %></b><%- status(c) %></div>
+            <div class="small muted"><%= c.issuer %><%= c.number ? ` · n° ${c.number}` : '' %><%= c.valid_until ? ` · jusqu'au ${fmtDate(c.valid_until)}` : '' %> · <a href="/dossier/fichier/<%= c.id %>" target="_blank">ouvrir</a></div>
+            <ul class="auto-checks"><%- checkList(checks['c' + c.id]) %></ul>
+            <form method="post" action="/artisan/dossier/document/<%= c.id %>/supprimer"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn-link small">Retirer</button></form>
+          </div>
+        <% }) %>
+        <form method="post" action="/artisan/dossier/document/certification?_csrf=<%= csrf %>" enctype="multipart/form-data" style="margin-top:16px">
+          <h3>Ajouter une certification</h3>
+          <div class="two-col">
+            <div class="field"><label>Organisme</label><select name="issuer" required><% CERT_ISSUERS.forEach(i => { %><option><%= i %></option><% }) %></select></div>
+            <div class="field"><label>Intitulé</label><input type="text" name="cert_name" placeholder="Ex. : QualiPAC, Qualibat 5211…"></div>
+            <div class="field"><label>Numéro</label><input type="text" name="number"></div>
+            <div class="field"><label>Fin de validité</label><input type="date" name="expires_on"></div>
+          </div>
+          <label class="drop"><input type="file" name="file" accept="application/pdf,image/jpeg,image/png" required data-filename><%- ico('paperclip') %> <span>Certificat (PDF ou photo)</span></label>
+          <button class="btn btn-primary" style="margin-top:10px">Ajouter</button>
+        </form>
+      </section>
+      <div class="row" style="margin-top:14px"><a class="btn btn-ghost" href="/artisan/dossier?etape=2">Retour</a><span class="spacer"></span><a class="btn btn-accent" href="/artisan/dossier?etape=4">Étape suivante <%- ico('arrow-right','i-go') %></a></div>
+      <% } %>
+
+      <% if (step === 4) { %>
+      <section class="card" id="realisations">
+        <h2>Vos réalisations</h2>
+        <p class="muted small">Montrez vos chantiers terminés : c'est ce que les particuliers regardent en premier. Ajoutez au moins 3 réalisations, avec une photo « avant » si vous l'avez. Ne mettez ni visage, ni adresse, ni plaque d'immatriculation.</p>
+        <div class="works">
+          <% works.forEach(w => { %>
+            <figure class="work">
+              <div class="work-img"><img src="<%= pf(w.photos[0]) %>" alt="<%= w.title %>" loading="lazy" onerror="this.classList.add('img-ko')"><% if (w.photos.length > 1) { %><span class="badge"><%= w.photos.length %> photos</span><% } %><% if (w.before_photo) { %><span class="badge badge-accent" style="left:8px;right:auto">Avant / après</span><% } %></div>
+              <figcaption><b><%= w.title %></b><div class="small muted"><%= [w.category && cat(w.category).label, w.city, w.year].filter(Boolean).join(' · ') %></div>
+                <form method="post" action="/artisan/realisations/<%= w.id %>/supprimer"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn-link small">Supprimer</button></form></figcaption>
+            </figure>
+          <% }) %>
+        </div>
+        <form method="post" action="/artisan/realisations?_csrf=<%= csrf %>" enctype="multipart/form-data" style="margin-top:18px">
+          <h3>Ajouter une réalisation</h3>
+          <div class="field"><label for="w_title">Titre</label><input type="text" id="w_title" name="title" maxlength="120" required placeholder="Ex. : Salle de bains avec douche à l'italienne"></div>
+          <div class="two-col">
+            <div class="field"><label>Métier</label><select name="category"><% (user.trades||'').split(',').filter(Boolean).forEach(t => { %><option value="<%= t %>"><%= cat(t).label %></option><% }) %></select></div>
+            <div class="field"><label>Ville</label><input type="text" name="city" value="<%= user.base_city || '' %>"></div>
+            <div class="field"><label>Année</label><input type="number" name="year" min="1980" max="2100" value="<%= new Date().getFullYear() %>"></div>
+            <div class="field"><label>Budget <span class="muted small">(facultatif)</span></label><select name="budget"><option value="">—</option><% BUDGETS.filter(b => b.slug !== 'nsp').forEach(b => { %><option><%= b.label %></option><% }) %></select></div>
+          </div>
+          <div class="field"><label>Description <span class="muted small">(facultatif)</span></label><textarea name="description" maxlength="800" style="min-height:80px" placeholder="Matériaux, durée du chantier, difficultés résolues…"></textarea></div>
+          <div class="two-col">
+            <label class="drop"><input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple required data-filename><%- ico('camera') %> <span>Photos du résultat (8 maximum)</span></label>
+            <label class="drop"><input type="file" name="before" accept="image/jpeg,image/png,image/webp" data-filename><%- ico('image') %> <span>Photo « avant » (facultatif)</span></label>
+          </div>
+          <button class="btn btn-primary" style="margin-top:10px">Ajouter la réalisation</button>
+        </form>
+      </section>
+      <div class="row" style="margin-top:14px"><a class="btn btn-ghost" href="/artisan/dossier?etape=3">Retour</a><span class="spacer"></span><a class="btn btn-accent" href="/artisan">Voir les chantiers disponibles <%- ico('arrow-right','i-go') %></a></div>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('partials/foot') %>

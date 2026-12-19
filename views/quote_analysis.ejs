@@ -1,0 +1,15 @@
+<%- include('partials/head') %>
+<div class="container page narrow">
+  <a class="small" href="/devis/<%= q.id %>">← Retour au devis</a>
+  <div class="page-head"><div><span class="kicker"><%- ico('sparkles') %> Aide à l'évaluation · bêta</span><h1>Analyse du devis <%= q.number %></h1></div></div>
+  <div class="card">
+    <div class="row"><div class="ring" style="--p:<%= analysis.score %>"><b><%= analysis.score %></b></div><div style="flex:1"><b><%= analysis.summary %></b><div class="small muted"><%= artisan.company %> · <%= eur(q.total_ttc) %> TTC<%= analysis.position ? ` · prix ${analysis.position}` : '' %></div></div>
+      <%- analysis.source === 'ia' ? '<span class="badge badge-brand">IA + règles</span>' : '<span class="badge">Contrôles automatiques</span>' %></div>
+    <ul class="analysis">
+      <% analysis.items.forEach(i => { %><li class="lvl-<%= i.level %>"><span><%= { ok: '✓', attention: '!', alerte: '✗' }[i.level] %></span><div><%= i.text %><%= i.ai ? ' ' : '' %><% if (i.ai) { %><span class="badge badge-brand" style="margin-left:6px">IA</span><% } %></div></li><% }) %>
+    </ul>
+  </div>
+  <p class="small muted" style="margin-top:14px">Cette analyse compare le devis à notre référentiel de prix et vérifie les points habituels (acompte, TVA, garanties, détail des postes). Elle ne juge pas la qualité de l'artisan et ne remplace pas un conseil juridique. En cas de doute, demandez un deuxième devis ou contactez un conseiller France Rénov'.</p>
+  <div class="row"><a class="btn btn-primary" href="/devis/<%= q.id %>">Revenir au devis</a><a class="btn btn-ghost" href="/client/projet/<%= q.project_id %>/comparer">Comparer avec les autres devis</a></div>
+</div>
+<%- include('partials/foot') %>

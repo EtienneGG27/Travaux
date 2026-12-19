@@ -1,0 +1,28 @@
+<%- include('../partials/head') %>
+<div class="container page">
+  <div class="page-head"><div><span class="kicker">Outils de gestion inclus</span><h1>Atelier pro</h1></div><span class="spacer"></span><a class="btn btn-accent btn-sm" href="/pro/devis/nouveau"><%- ico('plus') %> Nouveau devis</a></div>
+  <%- include('_nav') %>
+  <div class="kpis">
+    <a class="kpi card" href="/pro/devis"><span class="small muted">Devis en attente de signature</span><b><%= s.quotesOpen %></b></a>
+    <a class="kpi card" href="/pro/devis"><span class="small muted">Devis signés</span><b><%= s.quotesSigned %></b></a>
+    <a class="kpi card" href="/pro/factures"><span class="small muted">Factures à encaisser</span><b><%= eur(s.unpaid) %></b><% if (s.overdue) { %><span class="small neg"><%= s.overdue %> en retard</span><% } %></a>
+    <a class="kpi card" href="/pro/courriels"><span class="small muted">Courriels non lus</span><b><%= s.unread %></b></a>
+  </div>
+  <div class="grid pro-grid" style="margin-top:18px">
+    <div class="card"><h2>Derniers devis</h2>
+      <% if (!quotes.length) { %><p class="muted">Créez un devis en 2 minutes à partir de votre bibliothèque de prix, envoyez-le par e-mail : votre client le signe en ligne, et il est relancé automatiquement après 7 jours.</p><% } %>
+      <% quotes.forEach(q => { %><a class="list-row" href="/pro/devis/<%= q.id %>"><span><b><%= q.number %></b> · <%= q.name %><br><span class="small muted"><%= q.title %></span></span><span><%= eur(q.total_ttc) %><br><%- include('_qstatus', { st: q.status, q }) %></span></a><% }) %>
+    </div>
+    <div class="card"><h2>Dernières factures</h2>
+      <% if (!invoices.length) { %><p class="muted">Facture d'acompte et facture finale générées depuis un devis signé, avec le fichier structuré Factur-X (norme EN 16931) prêt pour votre plateforme agréée.</p><% } %>
+      <% invoices.forEach(i => { %><a class="list-row" href="/pro/factures/<%= i.id %>"><span><b><%= i.number %></b> · <%= i.name %></span><span><%= eur(i.total_ttc) %> · <%= i.status === 'payee' ? 'payée' : 'à encaisser' %></span></a><% }) %>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h2>Facturation électronique : où en êtes-vous ?</h2>
+    <p class="small">Depuis le <b>1er septembre 2026</b>, toutes les entreprises doivent pouvoir <b>recevoir</b> des factures électroniques via une plateforme agréée. Les TPE et PME devront les <b>émettre</b> à partir du <b>1er septembre 2027</b> (pour les factures entre professionnels ; les factures aux particuliers restent libres, mais leurs données de paiement seront transmises à l'administration).</p>
+    <p class="small muted">Batimatch génère vos factures avec les mentions obligatoires et le fichier structuré CII (Factur-X, EN 16931). Il vous restera à choisir une plateforme agréée (liste sur impots.gouv.fr) : la transmission automatique se branchera dessus.</p>
+  </div>
+  <% if (s.catalog === 0) { %><div class="alert alert-info" style="margin-top:14px">Astuce : <a href="/pro/catalogue">importez le référentiel de prix de vos métiers</a> dans votre bibliothèque pour créer vos devis plus vite.</div><% } %>
+</div>
+<%- include('../partials/foot') %>

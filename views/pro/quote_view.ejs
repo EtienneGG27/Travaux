@@ -1,0 +1,60 @@
+<%- include('../partials/head') %>
+<div class="container page" style="max-width:860px">
+  <div class="row no-print" style="margin-bottom:12px">
+    <% if (!publicView) { %><a href="/pro/devis" class="small">‹ Mes devis</a><% } %><span class="spacer"></span>
+    <button class="btn btn-ghost btn-sm" onclick="print()"><%- ico('printer') %> PDF</button>
+  </div>
+  <% if (!publicView) { %>
+  <div class="card no-print" style="margin-bottom:14px">
+    <div class="row"><b style="flex:1">État : <%- include('_qstatus', { st: q.status, q }) %></b>
+      <span class="small muted"><%= q.sent_at ? `Envoyé ${ago(q.sent_at)}` : 'Pas encore envoyé' %><%= q.viewed_at ? ` · ouvert ${ago(q.viewed_at)}` : '' %><%= q.reminded_at ? ` · relancé ${ago(q.reminded_at)}` : '' %></span></div>
+    <div class="row" style="margin-top:10px;gap:8px">
+      <% if (q.status !== 'signe') { %><form method="post" action="/pro/devis/<%= q.id %>/envoyer"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-primary btn-sm"><%- ico('send') %> <%= q.sent_at ? 'Renvoyer' : 'Envoyer' %> par e-mail</button></form><% } %>
+      <input type="text" readonly value="<%= BASE_URL %>/d/<%= q.token %>" onclick="this.select()" style="flex:1;min-height:36px;min-width:220px" aria-label="Lien de signature">
+    </div>
+    <% if (q.status === 'signe') { %>
+      <div class="row" style="margin-top:10px;gap:8px">
+        <% if (!invoices.some(i => i.kind === 'acompte') && q.deposit_pct) { %><form method="post" action="/pro/devis/<%= q.id %>/facturer"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="kind" value="acompte"><button class="btn btn-accent btn-sm">Facturer l'acompte (<%= q.deposit_pct %> %)</button></form><% } %>
+        <% if (!invoices.some(i => i.kind === 'facture')) { %><form method="post" action="/pro/devis/<%= q.id %>/facturer"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="kind" value="facture"><button class="btn btn-ghost btn-sm">Facture finale</button></form><% } %>
+        <% invoices.forEach(i => { %><a class="small" href="/pro/factures/<%= i.id %>"><%= i.number %> (<%= i.kind %>)</a><% }) %>
+      </div>
+    <% } %>
+  </div>
+  <% } %>
+  <div class="card doc">
+    <div class="row" style="align-items:flex-start">
+      <div><h2 style="margin:0"><%= artisan ? artisan.company : user.company %></h2>
+        <% const A = artisan || user; %><div class="small muted"><%= A.company_address || [A.base_postal_code, A.base_city].filter(Boolean).join(' ') %><br>SIRET <%= A.siret %><%= A.vat_number ? ` · TVA ${A.vat_number}` : '' %><br><%= A.phone %> · <%= A.email %></div>
+        <div class="badges" style="margin-top:6px"><%- include('../partials/badges', { a: A }) %></div></div>
+      <span class="spacer"></span>
+      <div style="text-align:right"><h1 style="font-size:1.4rem;margin:0">Devis</h1><b><%= q.number %></b><div class="small muted">du <%= fmtDate(q.created_at) %> · valable <%= q.validity_days %> jours</div></div>
+    </div>
+    <p style="margin:16px 0"><b>Client :</b> <%= client.name %><%= client.address ? `, ${client.address}` : '' %><br><b>Objet :</b> <%= q.title %><%= q.site_address ? ` · chantier : ${q.site_address}` : '' %></p>
+    <div class="table-wrap"><table><tr><th>Désignation</th><th>Qté</th><th>PU HT</th><th>TVA</th><th style="text-align:right">Total HT</th></tr>
+      <% q.lines.forEach(l => { %><tr><td><%= l.label %></td><td><%= String(l.qty).replace('.', ',') %> <%= l.unit %></td><td><%= eur(l.price) %></td><td><%= String(l.vat).replace('.', ',') %> %</td><td style="text-align:right"><%= eur(l.qty * l.price) %></td></tr><% }) %></table></div>
+    <table class="totals" style="margin-top:12px"><tr><td>Total HT</td><td style="text-align:right"><%= eur(q.total_ht) %></td></tr><tr><td>TVA</td><td style="text-align:right"><%= eur(q.total_vat) %></td></tr><tr><td><b>Total TTC</b></td><td style="text-align:right"><b><%= eur(q.total_ttc) %></b></td></tr>
+      <% if (q.deposit_pct) { %><tr><td class="small muted">Acompte <%= q.deposit_pct %> %</td><td class="small muted" style="text-align:right"><%= eur(q.total_ttc * q.deposit_pct / 100) %></td></tr><% } %></table>
+    <% if (q.notes) { %><p class="small" style="margin-top:12px;white-space:pre-line"><b>Conditions :</b> <%= q.notes %></p><% } %>
+    <p class="small muted" style="margin-top:12px">Devis gratuit. Assurance décennale : <%= A.insurance_status === 'validee' ? 'attestation vérifiée par Batimatch' : 'attestation disponible sur demande' %>.</p>
+    <% if (q.status === 'signe') { %>
+      <div style="margin-top:20px;border-top:1px solid var(--line);padding-top:12px">
+        <b>Bon pour accord</b> — signé électroniquement par <%= q.signed_name %> le <%= new Date(q.signed_at.replace(' ','T')+'Z').toLocaleString('fr-FR') %><br>
+        <img src="<%= q.signature %>" alt="Signature" style="max-width:240px;max-height:90px;margin-top:6px">
+        <div class="small muted" style="word-break:break-all">Empreinte SHA-256 : <%= q.sign_hash %></div>
+      </div>
+    <% } %>
+  </div>
+  <% if (publicView && ['envoye','brouillon'].includes(q.status) && !locals.expired) { %>
+    <form method="post" action="/d/<%= q.token %>/signer" class="card no-print" id="signer" style="margin-top:16px">
+      <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="signature" id="signature">
+      <h2>Signer ce devis</h2>
+      <p class="small muted">En signant, vous acceptez le devis de <%= artisan.company %> pour <b><%= eur(q.total_ttc) %> TTC</b>. Signature électronique simple : nom, tracé, date, adresse IP et empreinte du document sont conservés.</p>
+      <canvas class="sigpad" id="sigpad" aria-label="Zone de signature"></canvas>
+      <button type="button" class="btn-link small" id="sigClear">Effacer</button>
+      <div class="field" style="margin-top:12px"><label for="signed_name">Nom et prénom</label><input type="text" id="signed_name" name="signed_name" value="<%= client.name %>" required></div>
+      <label class="check"><input type="checkbox" name="agree" value="1" required> Bon pour accord. J'accepte ce devis et ses conditions.</label>
+      <button class="btn btn-accent btn-lg btn-block" style="margin-top:14px"><%- ico('pen-line') %> Signer le devis</button>
+    </form>
+  <% } else if (locals.expired) { %><div class="alert alert-error" style="margin-top:14px">Ce devis a expiré : contactez l'entreprise pour une nouvelle proposition.</div><% } %>
+</div>
+<%- include('../partials/foot') %>

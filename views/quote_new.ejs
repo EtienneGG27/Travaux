@@ -7,10 +7,11 @@
   <form method="post" id="quoteForm" class="card">
     <input type="hidden" name="_csrf" value="<%= csrf %>">
     <h2>Prestations</h2>
+    <% if ((locals.catalog || []).length) { %><datalist id="catalogList"><% catalog.forEach(i => { %><option value="<%= i.label %>" data-unit="<%= i.unit %>" data-price="<%= i.price %>"></option><% }) %></datalist><p class="small muted">Tapez le début d'une prestation pour la reprendre de votre <a href="/pro/catalogue">bibliothèque de prix</a>.</p><% } %>
     <div id="lines"></div>
     <template id="lineTpl">
       <div class="qline card" style="padding:12px;margin-bottom:10px;box-shadow:none">
-        <div class="field" style="margin-bottom:8px"><input type="text" name="label" placeholder="Désignation (ex. Fourniture et pose…)" required></div>
+        <div class="field" style="margin-bottom:8px"><input type="text" name="label" <%- (locals.catalog || []).length ? 'list="catalogList"' : '' %> placeholder="Désignation (ex. Fourniture et pose…)" required></div>
         <div class="row" style="gap:8px;flex-wrap:nowrap">
           <input type="text" name="qty" inputmode="decimal" placeholder="Qté" value="1" style="width:70px" aria-label="Quantité">
           <select name="unit" style="width:110px" aria-label="Unité"><option>forfait</option><option>u</option><option>m²</option><option>m</option><option>h</option><option>jour</option></select>

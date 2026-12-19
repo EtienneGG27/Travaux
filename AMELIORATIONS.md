@@ -64,3 +64,17 @@
 - **Mode sombre** pour l'espace artisan, souvent consulté le soir.
 - **Avis avec photos** du chantier terminé.
 - **Témoignages réels** à la place de la citation illustrative de la page de connexion.
+
+# v0.4 · Confiance, IA, outils pro, acquisition
+
+| Demande | État |
+|---|---|
+| Parcours d'inscription artisan (entreprise, Kbis, certifications, décennale, réalisations) | Fait : dossier en 4 étapes `/artisan/dossier`, données INSEE automatiques, jauge de complétude, badge « Dossier vérifié » |
+| Vérifier décennale et URSSAF quand c'est possible | URSSAF : API officielle branchée (accès à demander), sinon contrôle manuel guidé. Décennale : pas de registre public, contrôle des mentions + appel à l'assureur depuis la file `/admin/verifications`. RGE : annuaire ADEME. Relances J-30 / J-7 et expiration automatique. Solvabilité : non incluse, comme demandé |
+| Photos de chantiers précédents | Fait : galerie de réalisations avec avant/après sur le profil public |
+| Choisir un métier puis décrire les travaux | Fait : métier › prestation › questions ciblées › description (aide à la rédaction) |
+| IA pour les particuliers (références, ordres de grandeur, maquettes) | Fait : estimateur `/estimer`, estimation jointe aux projets, plan 2D avec proposition d'aménagement `/outils/plan` |
+| Aide à l'évaluation des devis | Fait en bêta : `/devis/:id/analyse` (prix vs référentiel, acompte, TVA, garanties) |
+| Tarification selon l'ampleur (estimation IA → % → jetons) | Fait, désactivé par défaut : interrupteur et simulateur dans `/admin/tarification` |
+| Outils pros : devis, facturation électronique, courriels, réponses auto, envoi/réception automatisés | Fait : Atelier pro `/pro`. Transmission des factures : à brancher sur une plateforme agréée. Réception des courriels : à brancher sur un service de réception |
+| Attirer les particuliers (Facebook, Instagram, TikTok, pub, bouche-à-oreille) | Suivi des sources et liens de campagne `/admin/acquisition`, boutons de partage, encart estimateur ; plan de lancement dans un document à part |

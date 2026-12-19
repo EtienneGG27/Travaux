@@ -8,6 +8,9 @@ const { renewPlanIfDue } = require('./lib/credits');
 const payments = require('./lib/payments');
 const { ico } = require('./lib/icons');
 const photos = require('./lib/photos');
+const ai = require('./lib/ai');
+const trust = require('./lib/trust');
+require('./lib/seed-v4').seedV4();
 
 const app = express();
 const BRAND = 'Batimatch';
@@ -84,16 +87,39 @@ app.use((req, res, next) => {
     BASE_URL: process.env.BASE_URL || `${req.protocol}://${req.get('host')}`,
     meta: { description: 'Batimatch met en relation les particuliers qui ont des travaux avec des artisans vérifiés de leur secteur. Gratuit pour les particuliers.' },
     DEMO: process.env.NODE_ENV !== 'production',
+    // Photo de réalisation : fichier envoyé (uploads) ou photo d'exemple (« demo:clé »)
+    pf: f => !f ? '' : String(f).startsWith('demo:') ? photos.photoUrl(String(f).slice(5), 900, 675) : `/uploads/photos/${encodeURIComponent(f)}`,
+    FURN: ai.FURNITURE, require_ref: c => require('./lib/referentiel').R[c] || { items: [], questions: [] }, AI_ON: ai.enabled(), URSSAF_API: !!process.env.URSSAF_CLIENT_ID, verifiedBadge: trust.verifiedBadge,
   });
   next();
 });
 
 // Protection CSRF sur toutes les requêtes POST (le jeton peut venir du formulaire, d'un en-tête ou de l'URL pour les envois de fichiers)
 app.use((req, res, next) => {
-  if (req.method !== 'POST' || req.path === '/e') return next();
+  if (req.method !== 'POST' || req.path === '/e' || req.path.startsWith('/api/inbound/')) return next(); // webhook protégé par INBOUND_SECRET
   const token = (req.body && req.body._csrf) || req.get('x-csrf-token') || req.query._csrf;
   if (token !== req.session.csrf) {
     return res.status(403).render('error', { title: 'Session expirée', message: 'Votre session a expiré. Rechargez la page et réessayez.' });
+  }
+  next();
+});
+
+// Origine des visiteurs (premier contact) : paramètres utm_* ou ?src=, sinon site d'où ils arrivent.
+// Sert à mesurer ce que rapportent les groupes Facebook, Instagram, TikTok, la publicité et le bouche-à-oreille.
+const SOCIAL = [['facebook', /facebook\.|fb\.me|m\.me/], ['instagram', /instagram\./], ['tiktok', /tiktok\./], ['google', /google\./], ['whatsapp', /whatsapp\./], ['youtube', /youtube\.|youtu\.be/]];
+app.use((req, res, next) => {
+  if (req.method === 'GET' && !req.session.acq && !req.path.match(/\.\w+$/) && !req.path.startsWith('/api')) {
+    const q = req.query;
+    let source = String(q.utm_source || q.src || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30);
+    const refHost = (() => { try { return new URL(req.get('referer') || '').hostname; } catch { return ''; } })();
+    if (!source && refHost && refHost !== req.hostname) source = (SOCIAL.find(([, re]) => re.test(refHost)) || ['autre-site'])[0];
+    if (source || q.parrain) {
+      req.session.acq = { source: source || 'parrainage', medium: String(q.utm_medium || '').slice(0, 30) || null, campaign: String(q.utm_campaign || '').slice(0, 60) || null };
+      db.prepare("INSERT INTO events (name, sid, props) VALUES ('arrivee', ?, ?)").run(req.session.sid || null, JSON.stringify(req.session.acq));
+    } else if (!req.session.acqDirect) {
+      req.session.acqDirect = 1;
+      db.prepare("INSERT INTO events (name, sid, props) VALUES ('arrivee', ?, ?)").run(req.session.sid || null, JSON.stringify({ source: 'direct' }));
+    }
   }
   next();
 });
@@ -113,6 +139,9 @@ app.use(require('./routes/client'));
 app.use(require('./routes/artisan'));
 app.use(require('./routes/shared'));
 app.use(require('./routes/admin'));
+app.use(require('./routes/trust'));
+app.use(require('./routes/ai'));
+app.use(require('./routes/pro'));
 
 app.use((req, res) => res.status(404).render('error', { title: 'Page introuvable', message: "Cette page n'existe pas ou a été déplacée." }));
 app.use((err, req, res, next) => {

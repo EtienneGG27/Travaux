@@ -1,0 +1,18 @@
+<%- include('../partials/head') %>
+<div class="container page">
+  <div class="page-head"><h1>Acquisition (30 jours)</h1></div>
+  <p class="muted small">Source du premier contact : paramètres <span class="mono">utm_source</span> / <span class="mono">utm_campaign</span> (ou <span class="mono">?src=</span>) dans vos liens, sinon le site d'origine. Utilisez par exemple : <span class="mono"><%= BASE_URL %>/?utm_source=facebook&amp;utm_campaign=groupe-renovation-lyon</span></p>
+  <div class="table-wrap card" style="padding:0"><table><tr><th>Source</th><th>Visiteurs</th><th>Projets publiés</th><th>Taux</th><th>Artisans inscrits</th></tr>
+    <% table.forEach(r => { %><tr><td><b><%= r.source %></b></td><td><%= r.visits %></td><td><%= r.projects %></td><td><%= r.visits ? (100 * r.projects / r.visits).toFixed(1).replace('.', ',') + ' %' : '—' %></td><td><%= r.artisans %></td></tr><% }) %>
+    <% if (!table.length) { %><tr><td colspan="5" class="muted">Pas encore de données.</td></tr><% } %></table></div>
+  <h2 style="margin-top:22px">Campagnes</h2>
+  <% if (!campaigns.length) { %><p class="muted">Aucune campagne suivie.</p><% } else { %><div class="table-wrap"><table><tr><th>Source</th><th>Campagne</th><th>Visiteurs</th></tr><% campaigns.forEach(c => { %><tr><td><%= c.source %></td><td><%= c.campaign %></td><td><%= c.visits %></td></tr><% }) %></table></div><% } %>
+  <h2 style="margin-top:22px">Générateur de liens suivis</h2>
+  <div class="card"><div class="row" style="gap:8px;flex-wrap:wrap">
+    <select id="lgSrc" style="width:auto"><option>facebook</option><option>instagram</option><option>tiktok</option><option>google</option><option>bouche-a-oreille</option><option>flyer</option></select>
+    <input type="text" id="lgCamp" placeholder="campagne (ex. groupe-travaux-lyon)" style="flex:1;min-width:200px">
+    <select id="lgPage" style="width:auto"><option value="/">Accueil</option><option value="/estimer">Estimer mes travaux</option><option value="/projet/nouveau">Déposer un projet</option><option value="/outils/plan">Plan 2D</option></select>
+  </div><input type="text" id="lgOut" readonly onclick="this.select()" style="margin-top:8px" aria-label="Lien suivi"></div>
+  <script>(function(){const s=document.getElementById('lgSrc'),c=document.getElementById('lgCamp'),p=document.getElementById('lgPage'),o=document.getElementById('lgOut');const f=()=>{const q=new URLSearchParams({utm_source:s.value});if(c.value)q.set('utm_campaign',c.value.toLowerCase().replace(/[^a-z0-9-]+/g,'-'));o.value=location.origin+p.value+'?'+q;};[s,c,p].forEach(e=>e.addEventListener('input',f));f();})();</script>
+</div>
+<%- include('../partials/foot') %>

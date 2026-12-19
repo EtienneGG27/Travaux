@@ -16,6 +16,16 @@
         <li>Suivez qui a pris votre projet depuis votre espace, et clôturez-le quand vous avez trouvé.</li>
       </ol>
     </div>
+    <div class="card" style="text-align:left;margin:0 0 20px">
+      <b>Un proche a aussi des travaux en tête ?</b>
+      <p class="small muted" style="margin:4px 0 0">Batimatch est gratuit pour les particuliers. Partagez-le, ça nous aide beaucoup.</p>
+      <% const shareUrl = BASE_URL + '/?utm_source=partage&utm_medium=bouche-a-oreille&utm_campaign=apres-projet'; %>
+      <div class="share-row">
+        <a class="btn btn-sm" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=<%= encodeURIComponent(shareUrl.replace('utm_source=partage','utm_source=facebook')) %>"><%- ico('share-2') %> Facebook</a>
+        <a class="btn btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=<%= encodeURIComponent('J\'ai trouvé des artisans vérifiés gratuitement sur Batimatch : ' + shareUrl.replace('utm_source=partage','utm_source=whatsapp')) %>">WhatsApp</a>
+        <button type="button" class="btn btn-sm" data-copy="<%= shareUrl %>">Copier le lien</button>
+      </div>
+    </div>
     <a class="btn btn-primary btn-lg btn-block" href="/client/projet/<%= p.id %>">Suivre mon projet</a>
     <p class="small muted" style="margin-top:14px">Travaux de rénovation énergétique ? <a href="/aides-renovation">Découvrez les aides</a> avant de signer un devis.</p>
   </div>

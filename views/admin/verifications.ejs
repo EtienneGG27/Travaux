@@ -1,0 +1,49 @@
+<%- include('../partials/head') %>
+<div class="container page">
+  <div class="page-head"><h1>Vérification des justificatifs</h1><span class="spacer"></span>
+    <form method="post" action="/admin/verifications/relances"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-ghost btn-sm"><%- ico('bell') %> Lancer les relances d'expiration</button></form></div>
+  <p class="muted small">Automatique : SIRET et état de l'entreprise (INSEE), qualifications RGE (ADEME), code de sécurité URSSAF si l'API est configurée.
+    Manuel : il n'existe pas de registre public des décennales. Contrôlez la cohérence (assuré = raison sociale, activités, dates) et appelez l'assureur en cas de doute. La solvabilité n'est pas contrôlée.</p>
+
+  <h2>À vérifier (<%= pending.length %>)</h2>
+  <% if (!pending.length) { %><p class="muted">Rien en attente.</p><% } %>
+  <% pending.forEach(d => { %>
+    <div class="card">
+      <div class="row"><b style="flex:1"><%= KINDS[d.kind].label %> · <%= d.company %></b><span class="small muted">envoyé <%= ago(d.created_at) %></span></div>
+      <div class="small muted">SIRET <%= d.siret %> (<%= d.siret_status %>)<%= d.siret_name ? ` · INSEE : ${d.siret_name}` : '' %> · métiers : <%= (d.trades||'').split(',').map(t => cat(t).label).join(', ') %></div>
+      <dl class="facts" style="margin-top:10px">
+        <% if (d.issuer) { %><dt>Émetteur</dt><dd><%= d.issuer %><%= d.meta.name ? ` · ${d.meta.name}` : '' %></dd><% } %>
+        <% if (d.number) { %><dt><%= d.kind === 'urssaf' ? 'Code sécurité' : 'Numéro' %></dt><dd class="mono"><%= d.number %></dd><% } %>
+        <% if (d.issued_on) { %><dt>Émis le</dt><dd><%= fmtDate(d.issued_on) %></dd><% } %>
+        <% if (d.valid_until) { %><dt>Valide jusqu'au</dt><dd><%= fmtDate(d.valid_until) %></dd><% } %>
+        <% if (d.meta.activities) { %><dt>Activités</dt><dd><%= d.meta.activities.map(a => cat(a).label).join(', ') || '—' %></dd><% } %>
+        <% if (d.meta.insured_name) { %><dt>Assuré</dt><dd><%= d.meta.insured_name %></dd><% } %>
+      </dl>
+      <ul class="auto-checks"><% d.checks.forEach(c => { %><li class="<%= c.ok === true ? 'pos' : c.ok === false ? 'neg' : '' %>"><%= c.ok === true ? '✓' : c.ok === false ? '✗' : '•' %> <%= c.text %><% if (c.link) { %> <a href="<%= c.link %>" target="_blank" rel="noopener">ouvrir le service</a><% } %></li><% }) %></ul>
+      <% if (d.meta.ai_warning) { %><p class="small neg"><%= d.meta.ai_warning %></p><% } %>
+      <div class="row" style="margin-top:10px"><a class="btn btn-ghost btn-sm" href="/dossier/fichier/<%= d.id %>" target="_blank"><%- ico('paperclip') %> Ouvrir le document</a>
+        <% if (d.kind === 'kbis') { %><a class="small" href="https://annuaire-entreprises.data.gouv.fr/etablissement/<%= String(d.siret).replace(/\s/g,'') %>" target="_blank" rel="noopener">Annuaire des entreprises</a><% } %>
+        <% if (d.kind === 'urssaf') { %><a class="small" href="<%= URSSAF_CHECK_URL %>" target="_blank" rel="noopener">Vérifier le code URSSAF</a><% } %>
+        <% if (d.kind === 'certification') { %><a class="small" href="https://france-renov.gouv.fr/annuaires-professionnels/artisan-rge-architecte" target="_blank" rel="noopener">Annuaire RGE France Rénov'</a><% } %>
+      </div>
+      <form method="post" action="/admin/document/<%= d.id %>" class="row" style="margin-top:10px;gap:8px">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <select name="method" style="min-height:36px;width:auto"><option value="controle_visuel">Contrôle visuel</option><option value="appel_assureur">Confirmé par l'assureur</option><option value="service_urssaf">Code vérifié sur le service URSSAF</option><option value="annuaire_rge">Trouvé dans l'annuaire RGE</option><option value="infogreffe">Contrôlé sur Infogreffe / RNE</option></select>
+        <button class="btn btn-primary btn-sm" name="decision" value="ok">✓ Valider</button>
+        <input type="text" name="note" placeholder="Motif si refus (envoyé à l'artisan)" style="min-height:36px;flex:1;min-width:200px">
+        <button class="btn btn-ghost btn-sm" name="decision" value="non">Refuser</button>
+      </form>
+    </div>
+  <% }) %>
+
+  <h2 style="margin-top:28px">Expirent dans les 30 jours (<%= expiring.length %>)</h2>
+  <% if (!expiring.length) { %><p class="muted">Aucun.</p><% } else { %><div class="table-wrap"><table><tr><th>Artisan</th><th>Document</th><th>Fin</th><th>Relances</th></tr>
+    <% expiring.forEach(d => { %><tr><td><%= d.company %></td><td><%= KINDS[d.kind].short %></td><td><%= fmtDate(d.valid_until) %></td><td class="small"><%= d.reminded || '—' %></td></tr><% }) %></table></div><% } %>
+
+  <h2 style="margin-top:28px">Avancement des dossiers</h2>
+  <div class="table-wrap"><table><tr><th>Artisan</th><th>Score</th><th>Kbis</th><th>Décennale</th><th>URSSAF</th><th>Certif.</th><th>Réalisations</th></tr>
+    <% artisans.forEach(a => { const D = a.prog.docs; const s = d => d ? ({ validee: '✓', en_attente: '…', refusee: '✗', expiree: 'exp.' })[d.status] : '—'; %>
+      <tr><td><a href="/artisans/<%= a.id %>"><%= a.company %></a><%= a.prog.complete ? ' 🏅' : '' %></td><td><%= a.prog.score %> %</td><td><%= s(D.kbis) %></td><td><%= s(D.decennale) %></td><td><%= s(D.urssaf) %></td><td><%= D.certifications.length %></td><td><%= a.prog.portfolio %></td></tr>
+    <% }) %></table></div>
+</div>
+<%- include('../partials/foot') %>

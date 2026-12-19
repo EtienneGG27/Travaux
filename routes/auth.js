@@ -129,12 +129,13 @@ router.post('/inscription/artisan', async (req, res) => {
     bcrypt.hashSync(v.password, 10), v.company.trim(), s, trades.join(','), deps.join(','), (v.bio || '').trim().slice(0, 600),
     check.status, check.name || null, v.base_postal_code || null, (v.base_city || '').trim() || null, isFinite(lat) ? lat : null, isFinite(lng) ? lng : null,
     Math.min(150, Math.max(5, parseInt(v.radius_km, 10) || 30)), newReferralCode(), sponsor ? sponsor.id : null, v.rge ? 1 : 0, v.rge ? 'en_attente' : 'non').lastInsertRowid;
+  db.prepare('UPDATE users SET acq_source = ? WHERE id = ?').run(req.session.acq?.source || null, id);
   addTransaction(id, 'bonus', WELCOME_CREDITS, 'Crédits de bienvenue');
   if (sponsor) addTransaction(id, 'bonus', REFERRAL.referee, `Parrainage par ${sponsor.company}`);
   const total = WELCOME_CREDITS + (sponsor ? REFERRAL.referee : 0);
   await login(req, { id });
-  flash(req, 'success', `Bienvenue ! ${total} crédits vous sont offerts. Ajoutez votre attestation d'assurance décennale pour obtenir le badge « Assuré ».`);
-  req.session.afterVerify = '/artisan';
+  flash(req, 'success', `Bienvenue ! ${total} crédits vous sont offerts. Vérifiez votre téléphone, puis complétez votre dossier (Kbis, décennale, URSSAF, réalisations).`);
+  req.session.afterVerify = '/artisan/dossier?bienvenue=1';
   res.redirect('/verification-telephone');
 });
 module.exports = router;

@@ -1,0 +1,25 @@
+<%- include('../partials/head') %>
+<div class="container page">
+  <div class="page-head"><h1>Ma bibliothèque de prix</h1></div>
+  <%- include('_nav') %>
+  <p class="muted">Vos prestations et tarifs habituels, proposés automatiquement quand vous tapez une ligne de devis.</p>
+  <form method="post" class="row" style="margin-bottom:14px"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-ghost btn-sm" name="import" value="1"><%- ico('download') %> Importer le référentiel de mes métiers</button><span class="small muted">Prix moyens de la plateforme, à ajuster.</span></form>
+  <div class="table-wrap card" style="padding:0"><table>
+    <tr><th>Prestation</th><th>Unité</th><th>Prix HT</th><th>TVA</th><th></th></tr>
+    <% items.forEach(i => { %><tr><td><%= i.label %><% if (i.category) { %> <span class="small muted">· <%= cat(i.category).label %></span><% } %></td><td><%= i.unit %></td><td><%= eur(i.price) %></td><td><%= String(i.vat).replace('.', ',') %> %</td>
+      <td><form method="post" action="/pro/catalogue/<%= i.id %>/supprimer"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn-link small">Supprimer</button></form></td></tr><% }) %>
+    <% if (!items.length) { %><tr><td colspan="5" class="muted">Bibliothèque vide.</td></tr><% } %>
+  </table></div>
+  <form method="post" class="card" style="margin-top:16px"><input type="hidden" name="_csrf" value="<%= csrf %>">
+    <h2>Ajouter une prestation</h2>
+    <div class="field"><label>Libellé</label><input type="text" name="label" required maxlength="200"></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <select name="unit" style="width:120px"><option>forfait</option><option>u</option><option>m²</option><option>ml</option><option>h</option><option>jour</option></select>
+      <input type="text" name="price" inputmode="decimal" placeholder="Prix HT" style="width:120px" required>
+      <select name="vat" style="width:110px"><% VATS.forEach(x => { %><option value="<%= x %>" <%= x === 10 ? 'selected' : '' %>><%= String(x).replace('.', ',') %> %</option><% }) %></select>
+      <select name="category" style="width:180px"><option value="">Métier</option><% (user.trades||'').split(',').filter(Boolean).forEach(t => { %><option value="<%= t %>"><%= cat(t).label %></option><% }) %></select>
+      <button class="btn btn-primary btn-sm">Ajouter</button>
+    </div>
+  </form>
+</div>
+<%- include('../partials/foot') %>

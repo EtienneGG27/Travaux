@@ -1,0 +1,27 @@
+<%- include('partials/head') %>
+<div class="container page narrow">
+  <span class="kicker"><%- ico('calculator') %> Gratuit · sans inscription</span>
+  <h1>Combien vont coûter mes travaux ?</h1>
+  <p class="muted">Choisissez un métier, décrivez votre besoin : vous obtenez un ordre de grandeur, le détail des postes, des conseils et les questions à poser aux artisans<%= AI_ON ? ', grâce à notre assistant IA' : '' %>.</p>
+  <form id="estimator" class="card" novalidate>
+    <h2>1. Le métier</h2>
+    <div class="choices c3" role="radiogroup" aria-label="Métier">
+      <% CATEGORIES.forEach(c => { %><label class="choice"><input type="radio" name="category" value="<%= c.slug %>" <%= pre === c.slug ? 'checked' : '' %>><span><span class="ico"><%- ico(c.slug) %></span><%= c.label %></span></label><% }) %>
+    </div>
+    <div id="estStep2" hidden>
+      <h2 style="margin-top:22px">2. Vos travaux</h2>
+      <div class="field"><label for="item">Prestation</label><select id="item" name="item"><option value="">Choisissez…</option></select></div>
+      <div class="field" id="qtyField" hidden><label for="qty" id="qtyLabel">Quantité</label><input type="number" id="qty" name="qty" min="1" max="10000" inputmode="decimal"></div>
+      <div id="questions"></div>
+      <div class="two-col">
+        <div class="field"><label for="postal_code">Code postal du chantier</label><input type="text" id="postal_code" name="postal_code" inputmode="numeric" maxlength="5" placeholder="Ex. 69003"><div class="hint">Les prix varient selon la région.</div></div>
+      </div>
+      <div class="field"><label for="description">Précisions <span class="muted small">(facultatif)</span></label><textarea id="description" name="description" maxlength="2000" style="min-height:80px" placeholder="Ex. : appartement au 3e sans ascenseur, carrelage déjà acheté…"></textarea></div>
+      <button type="submit" class="btn btn-accent btn-lg btn-block"><%- ico('sparkles') %> Estimer</button>
+    </div>
+  </form>
+  <div id="estResult" class="card ai-estimate" hidden aria-live="polite" style="margin-top:16px"></div>
+  <p class="small muted" style="margin-top:16px">Les fourchettes s'appuient sur notre référentiel de prix (fourniture et pose, TTC) ajusté selon la région et vos réponses. Elles ne remplacent pas un devis. <a href="/prix-travaux">Tous les prix de référence</a> · <a href="/outils/plan">Dessiner le plan de ma pièce</a></p>
+  <script type="application/json" id="refData"><%- JSON.stringify(REF).replace(/</g, '\\u003c') %></script>
+</div>
+<%- include('partials/foot') %>

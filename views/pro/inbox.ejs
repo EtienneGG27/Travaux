@@ -1,0 +1,44 @@
+<%- include('../partials/head') %>
+<% const CAT = { demande_devis: 'Demande de devis', rendez_vous: 'Rendez-vous', urgence: 'Urgent', paiement: 'Paiement', reclamation: 'Réclamation', autre: 'Autre', auto: 'Réponse auto' }; %>
+<div class="container page">
+  <div class="page-head"><h1>Courriels</h1></div>
+  <%- include('_nav') %>
+  <div class="grid pro-grid">
+    <div>
+      <div class="card" style="padding:0">
+        <% if (!mails.length) { %><p class="muted" style="padding:18px">Aucun courriel. Transférez les messages de votre boîte vers votre adresse Batimatch, ou testez ci-dessous.</p><% } %>
+        <% mails.forEach(m => { %><a class="list-row mail-row <%= m.direction === 'recu' && !m.read ? 'unread' : '' %>" href="<%= m.direction === 'recu' ? `/pro/courriels/${m.id}` : '#' %>">
+          <span><b><%= m.direction === 'recu' ? (m.from_addr || 'Expéditeur inconnu') : `→ ${m.to_addr}` %></b><br><span class="small"><%= m.subject || '(sans objet)' %></span><br><span class="small muted"><%= m.body.slice(0, 90) %>…</span></span>
+          <span class="small"><span class="badge <%= m.category === 'urgence' ? 'badge-urgent' : '' %>"><%= CAT[m.category] || m.category %></span><br><%= ago(m.created_at) %><%= m.auto_replied ? ' · répondu auto' : '' %></span></a><% }) %>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Votre adresse de réception</h2>
+        <p class="mono small"><%= alias %>@inbox.batimatch.fr</p>
+        <p class="small muted">Créez une règle de transfert dans votre messagerie (Gmail, Outlook, Orange…) vers cette adresse : les courriels sont classés automatiquement (demande de devis, urgence, paiement…) et rattachés à vos clients. <% if (DEMO) { %>Démo : la réception réelle sera branchée au déploiement.<% } %></p>
+      </div>
+      <form method="post" action="/pro/courriels/reglages" class="card">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <h2>Réponse automatique</h2>
+        <label class="check"><input type="checkbox" name="autoreply_on" value="1" <%= user.autoreply_on ? 'checked' : '' %>> Répondre automatiquement aux nouveaux courriels et messages</label>
+        <div class="field" style="margin-top:8px"><textarea name="autoreply_text" style="min-height:110px"><%= user.autoreply_text || `Bonjour {prenom},\n\nMerci pour votre message. Je suis actuellement sur un chantier et je vous réponds dans la journée.\nPour une urgence, appelez-moi au ${user.phone}.\n\n${user.first_name} ${user.last_name}\n${user.company}` %></textarea><div class="hint">{prenom} et {entreprise} sont remplacés automatiquement. Un même correspondant ne reçoit qu'une réponse automatique toutes les 12 h.</div></div>
+        <button class="btn btn-primary btn-sm">Enregistrer</button>
+      </form>
+      <div class="card" id="modeles">
+        <h2>Modèles de réponse</h2>
+        <% templates.forEach(t => { %><details><summary><%= t.name %></summary><p class="small" style="white-space:pre-line"><%= t.body %></p><form method="post" action="/pro/courriels/modeles"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn-link small" name="delete" value="<%= t.id %>">Supprimer</button></form></details><% }) %>
+        <form method="post" action="/pro/courriels/modeles" style="margin-top:10px"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="text" name="name" placeholder="Nom du modèle"><textarea name="body" placeholder="Texte" style="min-height:70px;margin-top:6px"></textarea><button class="btn btn-ghost btn-sm" style="margin-top:6px">Ajouter</button></form>
+      </div>
+      <form method="post" action="/pro/courriels/simuler" class="card">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <h2>Tester la réception</h2>
+        <input type="email" name="from" value="m.lambert@exemple.fr" aria-label="Expéditeur">
+        <input type="text" name="subject" value="Devis pour remplacement chauffe-eau" style="margin-top:6px" aria-label="Objet">
+        <textarea name="body" style="min-height:70px;margin-top:6px" aria-label="Message">Bonjour, mon chauffe-eau de 150 L fuit, pourriez-vous me faire un devis rapidement ? Je suis disponible jeudi. Merci, Marie Lambert</textarea>
+        <button class="btn btn-ghost btn-sm" style="margin-top:6px">Simuler un courriel entrant</button>
+      </form>
+    </div>
+  </div>
+</div>
+<%- include('../partials/foot') %>

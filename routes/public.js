@@ -60,7 +60,10 @@ router.get('/artisans/:id', (req, res) => {
   const reviews = db.prepare('SELECT r.*, u.first_name FROM reviews r JOIN users u ON u.id = r.client_id WHERE artisan_id = ? AND hidden = 0 ORDER BY r.created_at DESC').all(a.id);
   const avg = reviews.length ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1) : null;
   const done = db.prepare("SELECT COUNT(*) n FROM quotes WHERE artisan_id = ? AND status = 'accepte'").get(a.id).n;
-  res.render('artisan_public', { title: a.company, a, reviews, avg, done, meta: { description: `${a.company} : ${(a.bio || '').slice(0, 140)}` } });
+  const trust = require('../lib/trust');
+  const prog = trust.progress(a);
+  const works = db.prepare('SELECT * FROM portfolio WHERE artisan_id = ? ORDER BY position, id DESC').all(a.id).map(w => ({ ...w, photos: JSON.parse(w.photos) }));
+  res.render('artisan_public', { title: a.company, a, reviews, avg, done, prog, works, meta: { description: `${a.company} : ${(a.bio || '').slice(0, 140)}` } });
 });
 router.get('/sitemap.xml', (req, res) => {
   const base = res.locals.BASE_URL;

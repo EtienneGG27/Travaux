@@ -71,6 +71,8 @@ router.post('/admin/artisan/:id/siret', async (req, res) => {
 router.post('/admin/artisan/:id/assurance', (req, res) => {
   const ok = req.body.decision === 'ok';
   db.prepare('UPDATE users SET insurance_status = ? WHERE id = ?').run(ok ? 'validee' : 'refusee', req.params.id);
+  // Garde le dossier de justificatifs cohérent avec cette décision
+  db.prepare("UPDATE documents SET status = ?, check_method = 'controle_visuel', checked_at = datetime('now') WHERE artisan_id = ? AND kind = 'decennale' AND status = 'en_attente'").run(ok ? 'validee' : 'refusee', req.params.id);
   notify(+req.params.id, { text: ok ? '✓ Attestation décennale validée : badge « Assuré » affiché.' : 'Attestation décennale refusée : merci d’envoyer un document lisible et en cours de validité.', link: '/artisan/profil#assurance' });
   res.redirect('/admin/moderation');
 });
@@ -136,5 +138,40 @@ router.get('/admin/clients', (req, res) => {
   const clients = db.prepare(`SELECT c.*, (SELECT COUNT(*) FROM projects WHERE client_id=c.id) projects,
       (SELECT COUNT(*) FROM users o WHERE o.phone=c.phone AND o.id!=c.id) shared FROM users c WHERE role='client' ORDER BY created_at DESC`).all();
   res.render('admin/clients', { title: 'Particuliers', clients });
+});
+// ---------- Tarification des contacts : choix du modèle et simulateur ----------
+const settings = require('../lib/settings');
+const { simulate } = require('../lib/pricing');
+router.get('/admin/tarification', (req, res) => {
+  const cfg = settings.all();
+  const test = { ...cfg, ...Object.fromEntries(Object.entries(req.query).filter(([k]) => k in settings.DEFAULTS)) };
+  const rows = simulate(test);
+  const avg = k => rows.length ? rows.reduce((a, r) => a + k(r), 0) / rows.length : 0;
+  const aiStats = db.prepare("SELECT feature, source, COUNT(*) n, ROUND(AVG(ms)) ms FROM ai_calls WHERE created_at > datetime('now','-30 days') GROUP BY feature, source ORDER BY feature").all();
+  res.render('admin/pricing', { title: 'Tarification des contacts', cfg, test, rows, avgBudget: avg(r => r.budgetModel), avgScale: avg(r => r.scale.credits), aiStats, aiKey: !!process.env.ANTHROPIC_API_KEY });
+});
+router.post('/admin/tarification', (req, res) => {
+  const v = req.body;
+  if (['budget', 'ampleur'].includes(v.pricing_model)) settings.set('pricing_model', v.pricing_model);
+  for (const [k, min, max] of [['pricing_pct', 0.05, 10], ['credit_value_eur', 0.5, 20], ['pricing_min', 1, 20], ['pricing_max', 2, 200]]) {
+    const n = Number(String(v[k] ?? '').replace(',', '.'));
+    if (isFinite(n) && n >= min && n <= max) settings.set(k, n);
+  }
+  settings.set('ai_enabled', v.ai_enabled ? '1' : '0');
+  flash(req, 'success', `Réglages enregistrés. Modèle actif : ${settings.get('pricing_model') === 'ampleur' ? "selon l'ampleur des travaux" : 'grille par budget'}.`);
+  res.redirect('/admin/tarification');
+});
+
+// ---------- Acquisition : d'où viennent les particuliers ----------
+router.get('/admin/acquisition', (req, res) => {
+  const since = "datetime('now','-30 days')";
+  const sources = db.prepare(`SELECT COALESCE(json_extract(props,'$.source'),'direct') source, COUNT(DISTINCT sid) visits FROM events WHERE name='arrivee' AND created_at > ${since} GROUP BY source`).all();
+  const projectsBy = db.prepare(`SELECT COALESCE(acq_source,'direct') source, COUNT(*) n FROM projects WHERE published=1 AND created_at > ${since} GROUP BY source`).all();
+  const artisansBy = db.prepare(`SELECT COALESCE(acq_source,'direct') source, COUNT(*) n FROM users WHERE role='artisan' AND created_at > ${since} GROUP BY source`).all();
+  const campaigns = db.prepare(`SELECT json_extract(props,'$.source') source, json_extract(props,'$.campaign') campaign, COUNT(DISTINCT sid) visits FROM events WHERE name='arrivee' AND json_extract(props,'$.campaign') IS NOT NULL AND created_at > ${since} GROUP BY source, campaign ORDER BY visits DESC LIMIT 20`).all();
+  const all = [...new Set([...sources, ...projectsBy, ...artisansBy].map(r => r.source))];
+  const get = (list, s, k = 'n') => (list.find(r => r.source === s) || {})[k] || 0;
+  const table = all.map(s => ({ source: s, visits: get(sources, s, 'visits'), projects: get(projectsBy, s), artisans: get(artisansBy, s) })).sort((a, b) => b.visits - a.visits);
+  res.render('admin/acquisition', { title: 'Acquisition', table, campaigns });
 });
 module.exports = router;

@@ -8,6 +8,7 @@
       <h1 style="margin-top:10px;font-size:1.5rem"><%= p.title %></h1>
       <p style="white-space:pre-line"><%= p.description %></p>
       <% if (photos.length) { %><div class="photos"><% photos.forEach(f => { %><a href="/uploads/photos/<%= f %>" target="_blank"><img src="/uploads/photos/<%= f %>" alt="Photo du chantier" loading="lazy"></a><% }) %></div><% } %>
+      <%- include('partials/project_extras', { p }) %>
       <dl class="facts">
         <dt>Lieu</dt><dd><%= p.postal_code %> <%= p.city %><%= distance != null ? ` · à ${Math.round(distance)} km de vous` : '' %></dd>
         <dt>Budget</dt><dd><%= lbl(BUDGETS, p.budget) %></dd>
