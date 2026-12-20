@@ -1,0 +1,6 @@
+<% const L = layout; const pad = 20; %>
+<svg class="plan-static" viewBox="<%= -pad %> <%= -pad %> <%= L.width + pad * 2 %> <%= L.length + pad * 2 %>" role="img" aria-label="Plan <%= L.room %>">
+  <rect x="0" y="0" width="<%= L.width %>" height="<%= L.length %>" class="room"/>
+  <% L.elements.forEach(e => { %><g class="el el-<%= e.type %>"><rect x="<%= e.x %>" y="<%= e.y %>" width="<%= e.w %>" height="<%= e.h %>" rx="3"/><% if (Math.min(e.w, e.h) >= 30) { %><text x="<%= e.x + e.w / 2 %>" y="<%= e.y + e.h / 2 + 4 %>"><%= (FURN[e.type] || {}).label || e.type %></text><% } %></g><% }) %>
+</svg>
+<div class="small muted"><%= L.room %> · <%= L.width %> × <%= L.length %> cm</div>

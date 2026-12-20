@@ -1,0 +1,1 @@
+<% const M = { brouillon: ['badge', 'Brouillon'], envoye: ['badge badge-accent', q && q.viewed_at ? 'Ouvert par le client' : 'Envoyé'], signe: ['badge badge-ok', 'Signé'], refuse: ['badge', 'Refusé'] }; const x = M[st] || ['badge', st]; %><span class="<%= x[0] %>"><%= x[1] %></span>

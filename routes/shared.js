@@ -41,7 +41,9 @@ router.get('/messages/:id', auth, (req, res) => {
   if (!t) return res.redirect('/messages');
   db.prepare('UPDATE messages SET read = 1 WHERE unlock_id = ? AND sender_id != ?').run(t.id, req.user.id);
   const msgs = db.prepare('SELECT * FROM messages WHERE unlock_id = ? ORDER BY id').all(t.id);
-  res.render('messages_thread', { title: 'Messages', t, msgs });
+  let templates = [];
+  if (req.user.role === 'artisan') { require('../lib/pro').ensureTemplates(req.user.id); templates = db.prepare('SELECT * FROM reply_templates WHERE artisan_id = ? ORDER BY id').all(req.user.id); }
+  res.render('messages_thread', { title: 'Messages', t, msgs, templates });
 });
 router.post('/messages/:id', auth, (req, res) => {
   const t = thread(req.params.id, req.user);
@@ -52,6 +54,14 @@ router.post('/messages/:id', auth, (req, res) => {
     const to = req.user.id === t.artisan_id ? t.client_id : t.artisan_id;
     const from = req.user.role === 'artisan' ? t.company : `${t.c_first} ${t.c_last[0]}.`;
     notify(to, { text: `💬 ${from} : ${body.slice(0, 80)}`, link: `/messages/${t.id}`, email: { subject: `Nouveau message de ${from}`, body: `${from} vous a écrit au sujet de « ${t.title} » :\n\n${body}` } });
+    // Réponse automatique de l'artisan (au plus une toutes les 12 h par conversation)
+    if (req.user.id === t.client_id) {
+      const a = db.prepare('SELECT * FROM users WHERE id = ?').get(t.artisan_id);
+      const recent = db.prepare("SELECT 1 FROM messages WHERE unlock_id = ? AND sender_id = ? AND created_at > datetime('now','-12 hours')").get(t.id, a.id);
+      if (a.autoreply_on && a.autoreply_text && !recent) {
+        db.prepare('INSERT INTO messages (unlock_id, sender_id, body) VALUES (?,?,?)').run(t.id, a.id, `[Réponse automatique] ${a.autoreply_text.replace(/\{prenom\}/g, t.c_first).replace(/\{entreprise\}/g, a.company)}`.slice(0, 2000));
+      }
+    }
   }
   if (req.get('accept') === 'application/json') return res.json({ ok: true });
   res.redirect(`/messages/${t.id}#bas`);
@@ -69,7 +79,7 @@ function quoteFor(id, user) {
 router.get('/devis/nouveau/:unlockId', requireRole('artisan'), (req, res) => {
   const t = thread(req.params.unlockId, req.user);
   if (!t || t.artisan_id !== req.user.id) return res.redirect('/artisan/contacts');
-  res.render('quote_new', { title: 'Nouveau devis', t, error: null });
+  res.render('quote_new', { title: 'Nouveau devis', t, error: null, catalog: db.prepare('SELECT * FROM catalog_items WHERE artisan_id = ? ORDER BY label').all(req.user.id) });
 });
 router.post('/devis/nouveau/:unlockId', requireRole('artisan'), (req, res) => {
   const t = thread(req.params.unlockId, req.user);
@@ -78,7 +88,7 @@ router.post('/devis/nouveau/:unlockId', requireRole('artisan'), (req, res) => {
   const lines = labels.map((l, i) => ({ label: String(l).trim().slice(0, 200), qty: +String(qtys[i]).replace(',', '.'), unit: String(units[i] || 'u').slice(0, 20), price: +String(prices[i]).replace(',', '.') }))
     .filter(l => l.label && l.qty > 0 && l.price >= 0);
   const vat = [5.5, 10, 20].includes(+req.body.vat_rate) ? +req.body.vat_rate : 10;
-  if (!lines.length) return res.status(400).render('quote_new', { title: 'Nouveau devis', t, error: 'Ajoutez au moins une ligne avec une quantité et un prix.' });
+  if (!lines.length) return res.status(400).render('quote_new', { title: 'Nouveau devis', t, error: 'Ajoutez au moins une ligne avec une quantité et un prix.', catalog: [] });
   const ht = +lines.reduce((s, l) => s + l.qty * l.price, 0).toFixed(2);
   const year = new Date().getFullYear();
   const n = db.prepare('SELECT COUNT(*) n FROM quotes WHERE number LIKE ?').get(`DEV-${year}-%`).n + 1;

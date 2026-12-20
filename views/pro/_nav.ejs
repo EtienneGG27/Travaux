@@ -1,0 +1,5 @@
+<nav class="subnav" aria-label="Atelier pro">
+  <% [['/pro','Tableau de bord','briefcase'],['/pro/devis','Devis','file-text'],['/pro/factures','Factures','receipt'],['/pro/courriels','Courriels','inbox'],['/pro/clients','Clients','contact'],['/pro/catalogue','Bibliothèque de prix','clipboard-list']].forEach(([h,l,i]) => { %>
+    <a href="<%= h %>" class="<%= (h === '/pro' ? path === '/pro' : path.startsWith(h)) ? 'active' : '' %>"><%- ico(i) %> <%= l %></a>
+  <% }) %>
+</nav>

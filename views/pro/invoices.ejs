@@ -1,0 +1,9 @@
+<%- include('../partials/head') %>
+<div class="container page">
+  <div class="page-head"><h1>Mes factures</h1></div>
+  <%- include('_nav') %>
+  <div class="table-wrap card" style="padding:0"><table><tr><th>N°</th><th>Client</th><th>Type</th><th>TTC</th><th>Échéance</th><th>État</th><th>Plateforme agréée</th></tr>
+    <% invoices.forEach(i => { %><tr><td><a href="/pro/factures/<%= i.id %>"><%= i.number %></a></td><td><%= i.name %></td><td><%= i.kind %></td><td><%= eur(i.total_ttc) %></td><td class="<%= i.status !== 'payee' && i.due_on < new Date().toISOString().slice(0,10) ? 'neg' : '' %>"><%= fmtDate(i.due_on) %></td><td><%= i.status === 'payee' ? '✓ payée' : 'à encaisser' %></td><td class="small"><%= { non_transmise: '—', a_transmettre: 'à transmettre', transmise: '✓ transmise' }[i.transmission] %></td></tr><% }) %>
+    <% if (!invoices.length) { %><tr><td colspan="7" class="muted">Les factures se créent depuis un devis signé.</td></tr><% } %></table></div>
+</div>
+<%- include('../partials/foot') %>

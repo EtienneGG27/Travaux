@@ -24,6 +24,7 @@ class Client {
     let body;
     if (form instanceof FormData) body = form;
     else if (form) { headers['content-type'] = 'application/x-www-form-urlencoded'; body = new URLSearchParams(form).toString(); }
+    if (opts.body) body = opts.body;
     const res = await fetch(base + url, { method, headers, body, redirect: 'manual' });
     const set = res.headers.getSetCookie();
     if (set.length) this.cookie = set.map(c => c.split(';')[0]).join('; ');

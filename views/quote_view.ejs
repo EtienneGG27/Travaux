@@ -32,6 +32,7 @@
   </div>
 
   <% if (user.id === q.client_id && q.status === 'envoye' && !expired) { %>
+    <div class="card no-print ai-cta" style="margin-top:16px"><div><b><%- ico('sparkles') %> Besoin d'un avis sur ce devis ?</b><div class="small muted">Prix comparé au référentiel, acompte, TVA, garanties, postes à faire préciser. Bêta.</div></div><a class="btn btn-ghost btn-sm" href="/devis/<%= q.id %>/analyse">Analyser ce devis</a></div>
     <form method="post" action="/devis/<%= q.id %>/signer" class="card no-print" id="signer" style="margin-top:16px">
       <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="signature" id="signature">
       <h2>Signer ce devis</h2>

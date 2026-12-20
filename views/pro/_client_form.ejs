@@ -1,0 +1,13 @@
+<details class="card" style="margin-top:16px" <%= locals.open ? 'open' : '' %>><summary><b>Nouveau client</b></summary>
+  <form method="post" action="/pro/clients" style="margin-top:12px"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="back" value="<%= back %>">
+    <div class="two-col">
+      <div class="field"><label>Nom ou raison sociale</label><input type="text" name="name" required></div>
+      <div class="field"><label>E-mail</label><input type="email" name="email"></div>
+      <div class="field"><label>Téléphone</label><input type="tel" name="phone"></div>
+      <div class="field"><label>Adresse</label><input type="text" name="address"></div>
+    </div>
+    <label class="check"><input type="checkbox" name="is_company" value="1"> Client professionnel</label>
+    <div class="field" style="margin-top:8px"><label>SIREN <span class="muted small">(client professionnel : obligatoire sur les factures électroniques)</span></label><input type="text" name="siren" inputmode="numeric" maxlength="11"></div>
+    <button class="btn btn-primary btn-sm">Enregistrer le client</button>
+  </form>
+</details>

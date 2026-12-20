@@ -160,6 +160,75 @@ function addColumn(table, col, def) {
   ['transactions', 'invoice_id', 'INTEGER'],
 ].forEach(([t, c, d]) => addColumn(t, c, d));
 
+// --- v0.4 : dossier de confiance, réalisations, IA, outils pros ---
+db.exec(`
+CREATE TABLE IF NOT EXISTS documents (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, artisan_id INTEGER NOT NULL REFERENCES users(id),
+  kind TEXT NOT NULL, file TEXT, status TEXT NOT NULL DEFAULT 'en_attente',
+  issuer TEXT, number TEXT, issued_on TEXT, expires_on TEXT, meta TEXT NOT NULL DEFAULT '{}',
+  check_method TEXT, check_note TEXT, checked_at TEXT, reminded TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_documents_artisan ON documents(artisan_id, kind);
+CREATE TABLE IF NOT EXISTS portfolio (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, artisan_id INTEGER NOT NULL REFERENCES users(id),
+  title TEXT NOT NULL, category TEXT, city TEXT, year INTEGER, budget TEXT, description TEXT,
+  photos TEXT NOT NULL DEFAULT '[]', before_photo TEXT, position INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS ai_calls (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, feature TEXT NOT NULL, user_id INTEGER, source TEXT NOT NULL,
+  ms INTEGER, created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS catalog_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, artisan_id INTEGER NOT NULL REFERENCES users(id),
+  label TEXT NOT NULL, unit TEXT NOT NULL DEFAULT 'u', price REAL NOT NULL, vat REAL NOT NULL DEFAULT 10, category TEXT
+);
+CREATE TABLE IF NOT EXISTS pro_clients (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, artisan_id INTEGER NOT NULL REFERENCES users(id),
+  name TEXT NOT NULL, email TEXT, phone TEXT, address TEXT, siren TEXT, is_company INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS pro_quotes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, artisan_id INTEGER NOT NULL REFERENCES users(id), client_id INTEGER NOT NULL REFERENCES pro_clients(id),
+  number TEXT NOT NULL UNIQUE, title TEXT NOT NULL, site_address TEXT, lines TEXT NOT NULL,
+  total_ht REAL NOT NULL, total_vat REAL NOT NULL, total_ttc REAL NOT NULL, deposit_pct INTEGER NOT NULL DEFAULT 30,
+  validity_days INTEGER NOT NULL DEFAULT 30, notes TEXT, token TEXT NOT NULL UNIQUE,
+  status TEXT NOT NULL DEFAULT 'brouillon', sent_at TEXT, viewed_at TEXT, reminded_at TEXT,
+  signed_name TEXT, signature TEXT, signed_at TEXT, signed_ip TEXT, sign_hash TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS pro_invoices (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, artisan_id INTEGER NOT NULL REFERENCES users(id), client_id INTEGER NOT NULL REFERENCES pro_clients(id),
+  quote_id INTEGER REFERENCES pro_quotes(id), number TEXT NOT NULL UNIQUE, kind TEXT NOT NULL DEFAULT 'facture',
+  lines TEXT NOT NULL, total_ht REAL NOT NULL, total_vat REAL NOT NULL, total_ttc REAL NOT NULL,
+  issued_on TEXT NOT NULL, due_on TEXT NOT NULL, operation TEXT NOT NULL DEFAULT 'services', vat_on_debits INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'emise', paid_at TEXT, transmission TEXT NOT NULL DEFAULT 'non_transmise',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS reply_templates (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, artisan_id INTEGER NOT NULL REFERENCES users(id),
+  name TEXT NOT NULL, body TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS inbox (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, artisan_id INTEGER NOT NULL REFERENCES users(id),
+  direction TEXT NOT NULL DEFAULT 'recu', from_addr TEXT, to_addr TEXT, subject TEXT, body TEXT NOT NULL,
+  category TEXT, auto_replied INTEGER NOT NULL DEFAULT 0, read INTEGER NOT NULL DEFAULT 0, pro_client_id INTEGER,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+`);
+[
+  ['users', 'legal_form', 'TEXT'], ['users', 'naf', 'TEXT'], ['users', 'naf_label', 'TEXT'], ['users', 'company_created', 'TEXT'],
+  ['users', 'company_address', 'TEXT'], ['users', 'directors', 'TEXT'], ['users', 'years_experience', 'INTEGER'], ['users', 'employees', 'TEXT'],
+  ['users', 'website', 'TEXT'], ['users', 'onboarding_done', 'INTEGER NOT NULL DEFAULT 0'],
+  ['users', 'autoreply_on', 'INTEGER NOT NULL DEFAULT 0'], ['users', 'autoreply_text', 'TEXT'], ['users', 'inbox_alias', 'TEXT'],
+  ['users', 'iban', 'TEXT'], ['users', 'vat_number', 'TEXT'], ['users', 'acq_source', 'TEXT'],
+  ['projects', 'details', "TEXT NOT NULL DEFAULT '{}'"], ['projects', 'ai_estimate', 'TEXT'],
+  ['projects', 'estimate_low', 'REAL'], ['projects', 'estimate_high', 'REAL'], ['projects', 'layout', 'TEXT'], ['projects', 'acq_source', 'TEXT'],
+  ['unlocks', 'pricing_model', 'TEXT'],
+].forEach(([t, c, d]) => addColumn(t, c, d));
+
 const newReferralCode = () => 'BM' + crypto.randomBytes(3).toString('hex').toUpperCase();
 
 function seed() {

@@ -18,9 +18,42 @@
       <dt>Départements</dt><dd><%= (a.departments||'').split(',').join(', ') %></dd>
       <dt>SIRET</dt><dd><%= a.siret %></dd>
       <% if (a.insurance_status === 'validee' && a.insurance_expires) { %><dt>Décennale</dt><dd>valide jusqu'au <%= fmtDate(a.insurance_expires) %></dd><% } %>
+      <% if (a.company_created) { %><dt>Entreprise créée</dt><dd><%= fmtDate(a.company_created) %></dd><% } %>
+      <% if (a.years_experience) { %><dt>Expérience</dt><dd><%= a.years_experience %> ans dans le métier</dd><% } %>
+      <% if (a.employees) { %><dt>Effectif</dt><dd><%= a.employees %></dd><% } %>
       <dt>Membre</dt><dd>depuis <%= new Date(a.created_at.replace(' ','T')+'Z').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) %></dd>
     </dl>
   </div>
+  <h2 style="margin-top:24px">Justificatifs contrôlés par Batimatch</h2>
+  <div class="card trust-list">
+    <% const D = prog.docs; const row = (ok, label, detail) => `<li class="${ok ? 'pos' : 'muted'}">${ok ? '✓' : '○'} <b>${label}</b>${detail ? ` <span class="small muted">· ${detail}</span>` : ''}</li>`; const valid = d => d && d.status === 'validee' && (!d.valid_until || d.valid_until >= new Date().toISOString().slice(0,10)); %>
+    <ul>
+      <%- row(a.siret_status === 'verifie', 'Entreprise active (INSEE)', a.siret_name || '') %>
+      <%- row(valid(D.kbis), 'Extrait Kbis', valid(D.kbis) ? `contrôlé le ${fmtDate(D.kbis.checked_at)}` : 'non fourni') %>
+      <%- row(valid(D.decennale), 'Assurance décennale', valid(D.decennale) ? `${D.decennale.issuer || ''} · valide jusqu'au ${fmtDate(D.decennale.valid_until)}${D.decennale.meta.activities?.length ? ' · ' + D.decennale.meta.activities.map(x => cat(x).label).join(', ') : ''}` : 'non vérifiée') %>
+      <%- row(valid(D.urssaf), 'Attestation de vigilance URSSAF', valid(D.urssaf) ? `à jour au ${fmtDate(D.urssaf.issued_on)}` : 'non vérifiée') %>
+      <% if (valid(D.rcpro)) { %><%- row(true, 'Responsabilité civile professionnelle', `${D.rcpro.issuer || ''} · jusqu'au ${fmtDate(D.rcpro.valid_until)}`) %><% } %>
+      <% D.certifications.filter(valid).forEach(c => { %><%- row(true, c.meta.name || c.issuer, c.valid_until ? `jusqu'au ${fmtDate(c.valid_until)}` : c.issuer) %><% }) %>
+    </ul>
+    <p class="small muted" style="margin:8px 0 0">Les documents sont vérifiés par notre équipe et à partir des registres publics (INSEE, annuaire RGE de l'ADEME, URSSAF). La situation financière de l'entreprise n'est pas contrôlée.</p>
+  </div>
+
+  <% if (works.length) { %>
+  <h2 style="margin-top:24px">Réalisations (<%= works.length %>)</h2>
+  <div class="works public">
+    <% works.forEach(w => { %>
+      <figure class="work">
+        <div class="work-img">
+          <% if (w.before_photo) { %><div class="ba"><img src="<%= pf(w.before_photo) %>" alt="Avant : <%= w.title %>" loading="lazy" onerror="this.classList.add('img-ko')"><span class="badge">Avant</span></div><% } %>
+          <img src="<%= pf(w.photos[0]) %>" alt="<%= w.title %>" loading="lazy" onerror="this.classList.add('img-ko')"><% if (w.before_photo) { %><span class="badge badge-accent" style="right:8px">Après</span><% } %>
+        </div>
+        <figcaption><b><%= w.title %></b><div class="small muted"><%= [w.category && cat(w.category).label, w.city, w.year, w.budget].filter(Boolean).join(' · ') %></div><% if (w.description) { %><p class="small" style="margin:6px 0 0"><%= w.description %></p><% } %>
+          <% if (w.photos.length > 1) { %><div class="thumbs"><% w.photos.slice(1, 5).forEach(f => { %><a href="<%= pf(f) %>" target="_blank"><img src="<%= pf(f) %>" alt="" loading="lazy" onerror="this.classList.add('img-ko')"></a><% }) %></div><% } %></figcaption>
+      </figure>
+    <% }) %>
+  </div>
+  <% } %>
+
   <h2 style="margin-top:24px">Avis clients</h2>
   <p class="small muted">Seuls les particuliers réellement mis en relation avec l'entreprise peuvent laisser un avis.</p>
   <% if (!reviews.length) { %><p class="muted">Aucun avis pour l'instant.</p><% } %>

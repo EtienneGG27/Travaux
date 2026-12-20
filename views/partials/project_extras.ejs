@@ -1,0 +1,12 @@
+<% const det = JSON.parse(p.details || '{}'); const R = require_ref(p.category); const it = det.item && R.items.find(i => i.slug === det.item); const lay = p.layout ? JSON.parse(p.layout) : null; %>
+<% if (it || Object.keys(det.answers || {}).length || p.estimate_low) { %>
+<div class="project-extras">
+  <dl class="facts">
+    <% if (it) { %><dt>Prestation</dt><dd><%= it.label %><%= det.qty ? ` · ${det.qty} ${it.unit}` : '' %></dd><% } %>
+    <% Object.entries(det.answers || {}).forEach(([k, val]) => { const q = R.questions.find(x => x.name === k); if (q) { %><dt><%= q.label.replace(/ \?$/, '') %></dt><dd><%= val %></dd><% } }) %>
+    <% if (p.estimate_low) { %><dt>Ordre de grandeur</dt><dd><%= Math.round(p.estimate_low).toLocaleString('fr-FR') %> – <%= Math.round(p.estimate_high).toLocaleString('fr-FR') %> € TTC <span class="small muted">(<%= (p.ai_estimate && JSON.parse(p.ai_estimate).source === 'ia') ? 'estimation IA' : 'référentiel' %>)</span></dd><% } %>
+  </dl>
+</div>
+<% } %>
+<% if (lay && lay.elements.length) { %><div class="plan-box"><b><%- ico('layout-grid') %> Plan fourni par le client</b><%- include('plan_svg', { layout: lay }) %></div><% } %>
+<% if (locals.owner) { %><p class="small" style="margin-top:10px"><a href="/outils/plan?projet=<%= p.id %>"><%- ico('layout-grid') %> <%= lay ? 'Modifier le plan de la pièce' : 'Dessiner le plan de la pièce (facultatif)' %></a></p><% } %>

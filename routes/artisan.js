@@ -28,7 +28,8 @@ router.get('/artisan', (req, res) => {
   if (sort === 'proches') projects.sort((x, y) => (x.distance ?? 1e9) - (y.distance ?? 1e9));
   const kpi = db.prepare("SELECT COUNT(*) total, SUM(status='gagne') won FROM unlocks WHERE artisan_id = ? AND report_status != 'rembourse'").get(a.id);
   const todo = [];
-  if (a.insurance_status === 'absente' || a.insurance_status === 'refusee') todo.push({ text: "Ajoutez votre attestation d'assurance décennale pour obtenir le badge « Assuré ».", link: '/artisan/profil#assurance' });
+  const prog = require('../lib/trust').progress(a);
+  if (!prog.complete) todo.push({ text: `Dossier de confiance complété à ${prog.score} % : ${prog.steps.filter(s => !s.done && !s.optional).map(s => s.label.toLowerCase()).slice(0, 2).join(', ') || 'vérification en cours'}.`, link: prog.steps.find(s => !s.done && !s.optional)?.link || '/artisan/dossier' });
   if (a.siret_status !== 'verifie') todo.push({ text: 'Votre SIRET est en cours de vérification par notre équipe.', link: '/artisan/profil' });
   if (a.lat == null) todo.push({ text: 'Indiquez votre adresse de base pour recevoir les chantiers dans un rayon en km.', link: '/artisan/profil#zone' });
   res.render('artisan_feed', { title: 'Projets disponibles', projects, mine, tradeFilter, sort, kpi, todo });
@@ -61,7 +62,7 @@ router.post('/artisan/projet/:id/debloquer', (req, res) => {
     if (exclusive && count > 0) return { error: "L'exclusivité n'est possible que tant qu'aucun artisan n'a débloqué le projet." };
     const price = leadPrice(fresh, a, { exclusive }).price;
     if (a.credits < price) return { missing: price - a.credits };
-    db.prepare('INSERT INTO unlocks (project_id, artisan_id, credits_spent, exclusive) VALUES (?,?,?,?)').run(p.id, a.id, price, exclusive ? 1 : 0);
+    db.prepare('INSERT INTO unlocks (project_id, artisan_id, credits_spent, exclusive, pricing_model) VALUES (?,?,?,?,?)').run(p.id, a.id, price, exclusive ? 1 : 0, require('../lib/settings').get('pricing_model'));
     if (exclusive) db.prepare('UPDATE projects SET exclusive = 1 WHERE id = ?').run(p.id);
     spend(a.id, price, `${exclusive ? 'Contact exclusif' : 'Contact'} : ${p.title}`);
     return { ok: true, price, company: a.company };
@@ -202,7 +203,9 @@ router.post('/artisan/profil/assurance', privateDoc.single('insurance'), (req, r
   const exp = /^\d{4}-\d{2}-\d{2}$/.test(req.body.expires || '') ? req.body.expires : null;
   db.prepare("UPDATE users SET insurance_file = ?, insurance_status = 'en_attente', insurance_expires = ?, rge = ?, rge_status = CASE WHEN ? = 1 AND rge_status != 'validee' THEN 'en_attente' WHEN ? = 0 THEN 'non' ELSE rge_status END WHERE id = ?")
     .run(req.file.filename, exp, req.body.rge ? 1 : 0, req.body.rge ? 1 : 0, req.body.rge ? 1 : 0, req.user.id);
-  db.prepare("SELECT id FROM users WHERE role='admin'").all().forEach(a => notify(a.id, { text: `Attestation d'assurance à valider : ${req.user.company}`, link: '/admin/moderation' }));
+  db.prepare("UPDATE documents SET status = 'remplacee' WHERE artisan_id = ? AND kind = 'decennale' AND status != 'remplacee'").run(req.user.id);
+  db.prepare("INSERT INTO documents (artisan_id, kind, file, status, expires_on, meta) VALUES (?, 'decennale', ?, 'en_attente', ?, ?)").run(req.user.id, req.file.filename, exp, JSON.stringify({ activities: (req.user.trades || '').split(',').filter(Boolean) }));
+  db.prepare("SELECT id FROM users WHERE role='admin'").all().forEach(a => notify(a.id, { text: `Attestation d'assurance à valider : ${req.user.company}`, link: '/admin/verifications' }));
   flash(req, 'success', 'Attestation envoyée : elle sera vérifiée sous 48 h.');
   res.redirect('/artisan/profil#assurance');
 });

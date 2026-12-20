@@ -12,15 +12,7 @@
       <dt>Décennale</dt><dd><%= { absente: 'non fournie', en_attente: 'en cours de vérification', validee: '✓ validée', refusee: '✗ refusée, renvoyez un document' }[user.insurance_status] %><%= user.insurance_expires ? ` · expire le ${fmtDate(user.insurance_expires)}` : '' %></dd>
       <dt>RGE</dt><dd><%= { non: 'non déclaré', en_attente: 'en cours de vérification', validee: '✓ validé', refusee: '✗ refusé' }[user.rge_status] %></dd>
     </dl>
-    <form id="assurance" method="post" action="/artisan/profil/assurance?_csrf=<%= csrf %>" enctype="multipart/form-data" style="margin-top:14px">
-      <label class="drop"><input type="file" name="insurance" accept="application/pdf,image/jpeg,image/png" required onchange="document.getElementById('insName').textContent=this.files[0].name"><%- ico('paperclip') %> <span id="insName">Attestation d'assurance décennale (PDF ou photo)</span></label>
-      <div class="two-col" style="margin-top:10px">
-        <div class="field"><label for="expires">Date de fin de validité</label><input type="date" id="expires" name="expires" value="<%= user.insurance_expires || '' %>"></div>
-        <div class="field" style="align-self:end"><label class="check"><input type="checkbox" name="rge" value="1" <%= user.rge ? 'checked' : '' %>> Je suis qualifié RGE</label></div>
-      </div>
-      <button class="btn btn-ghost btn-sm">Envoyer pour vérification</button>
-      <% if (user.insurance_file) { %> <a class="small" href="/artisan/profil/assurance/fichier" target="_blank">Voir le document envoyé</a><% } %>
-    </form>
+    <div class="row" style="margin-top:14px"><a class="btn btn-primary btn-sm" href="/artisan/dossier"><%- ico('shield-check') %> Gérer mon dossier de confiance</a><span class="small muted">Kbis, décennale, URSSAF, certifications et réalisations</span></div>
   </div>
 
   <form method="post" class="card">

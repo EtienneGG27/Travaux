@@ -1,0 +1,10 @@
+<%- include('../partials/head') %>
+<div class="container page">
+  <div class="page-head"><h1>Mes devis</h1><span class="spacer"></span><a class="btn btn-accent btn-sm" href="/pro/devis/nouveau"><%- ico('plus') %> Nouveau devis</a></div>
+  <%- include('_nav') %>
+  <p class="small muted">Devis pour vos clients hors plateforme. Les devis envoyés à vos contacts Batimatch se créent depuis la fiche du contact.</p>
+  <div class="table-wrap card" style="padding:0"><table><tr><th>N°</th><th>Client</th><th>Objet</th><th>TTC</th><th>État</th><th>Envoyé</th></tr>
+    <% quotes.forEach(q => { %><tr><td><a href="/pro/devis/<%= q.id %>"><%= q.number %></a></td><td><%= q.name %></td><td><%= q.title %></td><td><%= eur(q.total_ttc) %></td><td><%- include('_qstatus', { st: q.status, q }) %></td><td class="small"><%= q.sent_at ? ago(q.sent_at) : '—' %><%= q.reminded_at ? ' · relancé' : '' %></td></tr><% }) %>
+    <% if (!quotes.length) { %><tr><td colspan="6" class="muted">Aucun devis.</td></tr><% } %></table></div>
+</div>
+<%- include('../partials/foot') %>
